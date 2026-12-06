@@ -6,7 +6,7 @@
 
 What if identity is not a thing that survives change, but the organisation of change around an invariant? What if an observer is not fundamentally outside the world it describes, but a process within that world whose representations participate in its subsequent evolution?
 
-Recursive Identity Dynamics (RID) investigates these questions through philosophy, dynamical systems and computational experimentation. The experimental v2 branch contains a symbolic model of commitment and a control experiment in which an agent learns the effects of its own actions.
+Recursive Identity Dynamics (RID) investigates these questions through philosophy, dynamical systems and computational experimentation. The version 2.0 source in this repository includes a symbolic model of commitment and a control experiment in which an agent learns the effects of its own actions.
 
 ## The radical thesis
 
@@ -81,7 +81,7 @@ Goal coherence measures the overlap between consecutive sets of inferred goals, 
 python recursive_identity_dynamics/recursive_identity_dynamics.py --seed 42 --steps 5000 --summary symbolic.json
 ```
 
-Use `--stimuli path/to/inputs.txt` to replay one stimulus per line and `--no-late-bias` to turn off the scheduled convergence pressure while retaining the privileged candidate. The summary reports the seed and the commitment history. An integration test supplies eight alternating self-bearing contexts, switches to origin-bearing input, then restores the original contexts. With the default thresholds the model commits at turn 1,224, releases at 1,244 and recommits at 1,376. The heterogeneous 5,000-turn input stream for seed 42 produces zero commitments on this branch.
+Use `--stimuli path/to/inputs.txt` to replay one stimulus per line and `--no-late-bias` to turn off the scheduled convergence pressure while retaining the privileged candidate. The summary reports the seed and the commitment history. An integration test supplies eight alternating self-bearing contexts, switches to origin-bearing input, then restores the original contexts. With the default thresholds the model commits at turn 1,224, releases at 1,244 and recommits at 1,376. The heterogeneous 5,000-turn input stream for seed 42 produces zero commitments under these settings.
 
 The [pre-v2 source snapshot](https://github.com/Lloyd-C-Smith/recursive-identity-dynamics/tree/b57bfc7206f201a468ca01f3d10a5e206313cd12) preserves the original driver. A separate run of that driver with Python's random seed set to 42 locked `self` at turn 3,312. The original driver also uses a wall-clock cooldown. Its [archived summary](../recursive_identity_dynamics/summary.json) has no recorded seed.
 
@@ -147,3 +147,7 @@ The existing software citation is retained under the original RID title:
 ## Licence
 
 See [LICENSE](../LICENSE).
+
+## Earlier work
+
+The original research roadmap and an alternative model in which every symbol could become the leading candidate are preserved in the project history. [Research roadmap](https://github.com/Lloyd-C-Smith/recursive-identity-dynamics/blob/6a38dac28187f17ed80078564992bd7a6dbe6d21/RESEARCH_ROADMAP.md) · [Alternative model and its documentation](https://github.com/Lloyd-C-Smith/recursive-identity-dynamics/tree/544b0102d4953a8d799ad283e0c85e7cda2e9161).
