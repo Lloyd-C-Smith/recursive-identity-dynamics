@@ -1,26 +1,20 @@
-# MIRROR
+# Recursive Identity Dynamics (RID)
 
-### Recursive Identity and Observer Dynamics
+### A research programme on identity, observerhood and recursive organisation
 
 **Identity as an attractor. Observation as participation. Reality as a problem of recursive organisation.**
 
 What if identity is not a thing that survives change, but the organisation of change around an invariant? What if an observer is not fundamentally outside the world it describes, but a process within that world whose representations participate in its subsequent evolution?
 
-MIRROR is an ambitious research programme investigating these questions through philosophy, dynamical systems and computational experimentation. Its existing implementation, **Recursive Identity Dynamics (RID)**, is a laboratory for symbolic persistence under memory, reinforcement, competition, decay and constraint.
+Recursive Identity Dynamics (RID) investigates these questions through philosophy, dynamical systems and computational experimentation. Its existing implementation is a laboratory for symbolic persistence under memory, reinforcement, competition, decay and constraint.
 
 ## The radical thesis
 
-MIRROR proposes that identity is better understood as a dynamically maintained organisation than as an immutable substance. A system can change its constituent states while preserving a pattern that structures its future transitions.
+RID proposes that identity is better understood as a dynamically maintained organisation than as an immutable substance. A system can change its constituent states while preserving a pattern that structures its future transitions.
 
 The deeper conjecture is that recursive self-representation can become an organising force: a system's representation of itself may help determine what that system subsequently becomes.
 
 This opens a research programme extending from symbolic identity to endogenous observerhood, reciprocal modelling and the relationship between representation and reality. These are hypotheses to investigate, not discoveries already established by the software.
-
-## MIRROR and RID
-
-**MIRROR** — Meta-Interpreter for Recursive Representation and Observer Re-binding — names the broader theoretical programme. Observer re-binding refers to updating the correspondence between a system's self-representation and its changing state.
-
-**RID** is the existing computational model. The original source directory, class names and repository address are retained.
 
 ## The self as a privileged attractor
 
@@ -49,7 +43,7 @@ This abstraction describes the research target, not a claim that the current imp
 
 ## Beyond identity: the observer within reality
 
-MIRROR explores a progression of increasingly ambitious questions:
+RID explores a progression of increasingly ambitious questions:
 
 - **Identity:** Can continuity of organisation persist despite changes in constituent states?
 - **Recursive self-modelling:** Can a representation of the system become causally important to its own persistence?
@@ -134,8 +128,6 @@ Created by **Lloyd Christopher Smith**.
 The existing software citation is retained under the original RID title:
 
 > Lloyd Christopher Smith. (2026). *Recursive Identity Dynamics* (Version v1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.21131741
-
-The MIRROR project identity does not change the title of that historical software citation.
 
 ## Licence
 
