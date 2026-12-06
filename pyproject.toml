@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "recursive-identity-dynamics"
-version = "2.1.0"
-description = "An embedded identity and commitment engine for Python agents"
+version = "2.2.0"
+description = "Persistent self-models, experience-based choices and commitments for Python agents"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

@@ -9,22 +9,8 @@ from uuid import uuid4
 from ._policy import transition
 from ._store import Store
 from ._types import Change, Commitment, Explanation, UnknownCommitmentError
-
-
-def _text(name: str, value: str, *, identifier: bool = False) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{name} must be a nonempty string")
-    if "\x00" in value:
-        raise ValueError(f"{name} contains a null character")
-    if identifier and (value != value.strip() or not value.isprintable()):
-        raise ValueError(f"{name} must be printable without surrounding whitespace")
-    return value
-
-
-def _number(name: str, value: int, minimum: int, maximum: int = 2**63 - 1) -> int:
-    if type(value) is not int or not minimum <= value <= maximum:
-        raise ValueError(f"{name} must be an integer between {minimum} and {maximum}")
-    return value
+from ._validation import _number, _text
+from .selfhood import SelfModel
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,17 +27,23 @@ class Snapshot:
 
 
 class Identity:
-    """Store commitments for one agent identity in a local SQLite database.
+    """A persistent self and standing commitments in a local SQLite database.
 
     Open the same path and identity ID to resume. Supply stable event IDs
     when retrying deliveries. Use a context manager to close the connection.
     """
 
-    def __init__(self, path: str | PathLike[str], identity_id: str):
+    def __init__(self, path: str | PathLike[str], identity_id: str = "rid"):
         self._identity_id = _text("identity_id", identity_id, identifier=True)
         if not fspath(path):
             raise ValueError("path must identify a database file or :memory:")
         self._store = Store(path, self._identity_id)
+        self._self_model = SelfModel(self._store)
+
+    @property
+    def self_model(self) -> SelfModel:
+        """The same self across sessions using this path and identity ID."""
+        return self._self_model
 
     @property
     def identity_id(self) -> str:

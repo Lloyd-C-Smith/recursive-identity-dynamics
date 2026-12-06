@@ -1,4 +1,4 @@
-"""SQLite event log and current commitment pointers for the identity engine."""
+"""SQLite storage for commitments and persistent selves."""
 
 from __future__ import annotations
 
@@ -7,11 +7,14 @@ import json
 import sqlite3
 from threading import RLock
 
-from ._types import EventConflictError, IdentityError, UnknownCommitmentError, VersionConflictError
+from ._types import (
+    EventConflictError, IdentityError, InvalidTransitionError, UnknownCommitmentError,
+    VersionConflictError,
+)
 
 
 _APPLICATION_ID = 0x52494449  # "RIDI" in a SQLite header
-_SCHEMA_VERSION = 1
+_SCHEMA_VERSION = 2
 _MAX_PAGE = 1000
 
 _SCHEMA = (
@@ -39,6 +42,28 @@ _SCHEMA = (
     ) WITHOUT ROWID""",
 )
 
+_SELF_SCHEMA = (
+    """CREATE TABLE rid_self_events (
+        identity_id TEXT NOT NULL,
+        sequence INTEGER NOT NULL,
+        event_id TEXT NOT NULL,
+        operation TEXT NOT NULL,
+        decision_id TEXT,
+        command_json TEXT NOT NULL,
+        result_json TEXT NOT NULL,
+        PRIMARY KEY (identity_id, sequence),
+        UNIQUE (identity_id, event_id),
+        UNIQUE (identity_id, decision_id),
+        FOREIGN KEY (identity_id, decision_id) REFERENCES rid_self_events(identity_id, event_id)
+    ) WITHOUT ROWID""",
+    """CREATE TABLE rid_selves (
+        identity_id TEXT NOT NULL PRIMARY KEY,
+        sequence INTEGER NOT NULL,
+        state_json TEXT NOT NULL,
+        FOREIGN KEY (identity_id, sequence) REFERENCES rid_self_events(identity_id, sequence)
+    ) WITHOUT ROWID""",
+)
+
 _EVENT_SELECT = """
     SELECT e.sequence, e.command_json, prior.state_json, e.state_json
     FROM rid_events AS e
@@ -55,6 +80,13 @@ _HEAD_SELECT = """
 
 def _encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def _validate_page(after, limit):
+    if type(after) is not int or not 0 <= after <= 2**63 - 1:
+        raise ValueError("after must be a nonnegative SQLite event sequence")
+    if type(limit) is not int or not 1 <= limit <= _MAX_PAGE:
+        raise ValueError(f"limit must be an integer from 1 to {_MAX_PAGE}")
 
 
 def _result(row):
@@ -105,16 +137,105 @@ class Store:
             app_id = self._db.execute("PRAGMA application_id").fetchone()[0]
             version = self._db.execute("PRAGMA user_version").fetchone()[0]
             if app_id == _APPLICATION_ID:
-                if version != _SCHEMA_VERSION:
+                if version == _SCHEMA_VERSION:
+                    return
+                if version != 1:
                     raise IdentityError(f"Unsupported RID database version {version}")
-                return
-            objects = self._db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
-            if app_id or version or objects:
-                raise IdentityError("This database already belongs to another application")
-            for statement in _SCHEMA:
+                # Version 1 already has the complete commitment schema.
+                statements = _SELF_SCHEMA
+            else:
+                objects = self._db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+                if app_id or version or objects:
+                    raise IdentityError("This database already belongs to another application")
+                statements = _SCHEMA + _SELF_SCHEMA
+                self._db.execute(f"PRAGMA application_id = {_APPLICATION_ID}")
+            for statement in statements:
                 self._db.execute(statement)
-            self._db.execute(f"PRAGMA application_id = {_APPLICATION_ID}")
             self._db.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
+
+    def load_self(self):
+        with self._lock:
+            row = self._db.execute(
+                "SELECT state_json FROM rid_selves WHERE identity_id = ?", (self.identity_id,)
+            ).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def _decision_for_reflection(self, decision_id):
+        args = (self.identity_id, decision_id)
+        decision = self._db.execute(
+            """SELECT result_json FROM rid_self_events
+               WHERE identity_id = ? AND event_id = ? AND operation = 'choose'""", args
+        ).fetchone()
+        if decision is None:
+            raise InvalidTransitionError(f"No decision with event ID {decision_id!r} for this identity")
+        reflected = self._db.execute(
+            "SELECT 1 FROM rid_self_events WHERE identity_id = ? AND decision_id = ?", args
+        ).fetchone()
+        if reflected is not None:
+            raise InvalidTransitionError(f"Decision {decision_id!r} already has a reflection")
+        return json.loads(decision[0])
+
+    def apply_self(self, command, transition, *, origin=None):
+        """Record a command, optionally forming a self atomically with its first choice."""
+        command_json = _encode(command)
+        event_id = command["event_id"]
+        with self._transaction(write=True):
+            existing = self._db.execute(
+                """SELECT command_json, result_json FROM rid_self_events
+                   WHERE identity_id = ? AND event_id = ?""", (self.identity_id, event_id)
+            ).fetchone()
+            if existing is not None:
+                if existing[0] != command_json:
+                    raise EventConflictError(f"Event ID {event_id!r} was used for a different command")
+                return json.loads(existing[1])
+
+            current = self._db.execute(
+                "SELECT sequence, state_json FROM rid_selves WHERE identity_id = ?", (self.identity_id,)
+            ).fetchone()
+            sequence, previous = (current[0] + 1, json.loads(current[1])) if current else (1, None)
+            if current is None and command["op"] == "choose" and origin is not None:
+                if origin["op"] != "form":
+                    raise InvalidTransitionError("The origin of a self must be a form command")
+                if origin["event_id"] == event_id:
+                    raise EventConflictError(f"Formation and choice share event ID {event_id!r}")
+                previous, _ = self._advance_self(origin, _encode(origin), transition, sequence, previous)
+                sequence += 1
+            _, result = self._advance_self(command, command_json, transition, sequence, previous)
+            return result
+
+    def _advance_self(self, command, command_json, transition, sequence, previous):
+        operation = command["op"]
+        decision_id = command["decision_id"] if operation == "reflect" else None
+        decision = self._decision_for_reflection(decision_id) if operation == "reflect" else None
+        state, result = transition(previous, command, decision)
+        state_json, result_json = _encode(state), _encode(result)
+        self._db.execute(
+            """INSERT INTO rid_self_events
+               (identity_id, sequence, event_id, operation, decision_id, command_json, result_json)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (self.identity_id, sequence, command["event_id"], operation, decision_id, command_json, result_json),
+        )
+        self._db.execute(
+            """INSERT INTO rid_selves (identity_id, sequence, state_json) VALUES (?, ?, ?)
+               ON CONFLICT (identity_id) DO UPDATE SET
+                   sequence = excluded.sequence, state_json = excluded.state_json""",
+            (self.identity_id, sequence, state_json),
+        )
+        return state, json.loads(result_json)
+
+    def self_history(self, *, after=0, limit=100):
+        """Read a page of this self's accepted commands and their original receipts."""
+        _validate_page(after, limit)
+        with self._lock:
+            rows = self._db.execute(
+                """SELECT sequence, command_json, result_json FROM rid_self_events
+                   WHERE identity_id = ? AND sequence > ? ORDER BY sequence LIMIT ?""",
+                (self.identity_id, after, limit),
+            )
+            return [
+                {"sequence": seq, "command": json.loads(cmd), "result": json.loads(receipt)}
+                for seq, cmd, receipt in rows
+            ]
 
     def append(self, command, transition):
         command_json = _encode(command)
@@ -206,10 +327,7 @@ class Store:
             return at, [json.loads(row[0]) for row in rows]
 
     def history(self, key=None, *, after=0, limit=100):
-        if type(after) is not int or not 0 <= after <= 2**63 - 1:
-            raise ValueError("after must be a nonnegative SQLite event sequence")
-        if type(limit) is not int or not 1 <= limit <= _MAX_PAGE:
-            raise ValueError(f"limit must be an integer from 1 to {_MAX_PAGE}")
+        _validate_page(after, limit)
         sql = _EVENT_SELECT + " WHERE e.identity_id = ? AND e.sequence > ?"
         args = [self.identity_id, after]
         if key is not None:

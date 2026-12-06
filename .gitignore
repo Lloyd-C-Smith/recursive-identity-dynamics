@@ -6,3 +6,4 @@ __pycache__/
 /dist/
 *.egg-info/
 /agents.sqlite3*
+/archive.sqlite3*

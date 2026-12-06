@@ -15,7 +15,7 @@ class EventConflictError(IdentityError):
 
 
 class VersionConflictError(IdentityError):
-    """The stored commitment has a different version than the caller expected."""
+    """The stored record has a different version than the caller expected."""
 
 
 class CommitmentExistsError(IdentityError):
@@ -27,7 +27,7 @@ class UnknownCommitmentError(IdentityError):
 
 
 class InvalidTransitionError(IdentityError):
-    """The requested operation is unavailable in the commitment's current state."""
+    """The requested operation is unavailable in the current state."""
 
 
 @dataclass(frozen=True, slots=True)
