@@ -4,17 +4,12 @@ from datetime import datetime
 
 
 class Observer:
-    """
-    Observer is a witness, not a learner.
-
-    It records events and becomes aware of a locked invariant
-    without reinforcing or mutating it.
-    """
+    """Record symbolic observations, commitments and releases."""
 
     def __init__(
         self,
         identity: str = "Unknown",
-        anchor: str = "Mirror-1",
+        anchor: str = "Recursive Identity Dynamics",
         verbose: bool = True,
     ):
         self.identity = identity
@@ -64,7 +59,7 @@ class Observer:
     # 🔒 INVARIANT WITNESSING
     # --------------------------------------------------
 
-    def bind_invariant(self, symbol: str):
+    def bind_invariant(self, symbol: str, turn: Optional[int] = None):
         """
         Observer becomes aware of the invariant.
         This does NOT reinforce, decay, or reinterpret it.
@@ -76,6 +71,7 @@ class Observer:
 
         event = {
             "type": "invariant_locked",
+            "turn": turn,
             "symbol": symbol,
             "identity": self.identity,
             "anchor": self.anchor,
@@ -93,6 +89,16 @@ class Observer:
     # --------------------------------------------------
     # SUMMARY
     # --------------------------------------------------
+
+    def release_invariant(self, turn: Optional[int] = None):
+        if self.invariant is not None:
+            self.history.append({
+                "type": "invariant_released",
+                "turn": turn,
+                "symbol": self.invariant,
+                "timestamp": datetime.now().isoformat(),
+            })
+            self.invariant = None
 
     def summary(self) -> List[dict]:
         return self.history

@@ -1,17 +1,15 @@
 # integrity_filter.py
 from typing import Dict, Any, List
-import time
 
 
 class IntegrityFilter:
-    """
-    Mirror-1′
-    Hard constraint layer governing structural safety.
-    """
+    """Select turn-based interventions from recent symbolic measurements."""
 
-    def __init__(self):
-        self.last_intervention: float = 0.0
-        self.cooldown_seconds: float = 5.0
+    def __init__(self, min_integrity: float = 0.78):
+        self.turn = 0
+        self.cooldown_turns = 5
+        self.last_intervention = -self.cooldown_turns
+        self.min_integrity = min_integrity
 
         self.integrity_history: List[float] = []
         self.mode_history: List[str] = []
@@ -28,6 +26,7 @@ class IntegrityFilter:
         active_goals: List[str],
         dominant_symbols: List[str],
     ):
+        self.turn += 1
         self.integrity_history.append(integrity_score)
         self.mode_history.append(mode)
         self.goal_history.extend(active_goals)
@@ -50,16 +49,16 @@ class IntegrityFilter:
     # --------------------------------------------------
 
     def evaluate(self) -> Dict[str, Any]:
-        now = time.time()
-        if now - self.last_intervention < self.cooldown_seconds:
+        if self.turn - self.last_intervention < self.cooldown_turns:
             return {"action": "none"}
 
-        # 1️⃣ Integrity decay (3 consecutive drops)
+        # Two successive declines totalling at least two percentage points.
         if len(self.integrity_history) >= 3:
             if (
                 self.integrity_history[-1]
                 < self.integrity_history[-2]
                 < self.integrity_history[-3]
+                and self.integrity_history[-3] - self.integrity_history[-1] >= 0.02
             ):
                 return self._intervene("integrity_decay")
 
@@ -68,6 +67,8 @@ class IntegrityFilter:
             return self._intervene("runaway_narrowing")
 
         # 3️⃣ Goal fixation (no diversity)
+        if not self.integrity_history or self.integrity_history[-1] >= self.min_integrity:
+            return {"action": "none"}
         if len(set(self.goal_history)) <= 1 and len(self.goal_history) >= 4:
             return self._intervene("goal_fixation")
 
@@ -82,7 +83,7 @@ class IntegrityFilter:
     # --------------------------------------------------
 
     def _intervene(self, reason: str) -> Dict[str, Any]:
-        self.last_intervention = time.time()
+        self.last_intervention = self.turn
 
         if reason in ("runaway_narrowing", "symbolic_lock"):
             return {
@@ -101,7 +102,7 @@ class IntegrityFilter:
         if reason == "integrity_decay":
             return {
                 "action": "block_reinforcement",
-                "duration": self.cooldown_seconds,
+                "duration": self.cooldown_turns,
                 "reason": reason,
             }
 

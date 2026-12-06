@@ -25,7 +25,9 @@ class SymbolGraph:
     def relate(self, a: str, relation: str, b: str):
         self.add_symbol(a)
         self.add_symbol(b)
-        self.edges[a].append((relation, b))
+        edge = (relation, b)
+        if edge not in self.edges[a]:
+            self.edges[a].append(edge)
 
     def neighbors(self, symbol: str) -> List[Tuple[str, str]]:
         return self.edges.get(symbol, [])

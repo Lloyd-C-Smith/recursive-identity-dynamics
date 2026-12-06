@@ -14,6 +14,7 @@ class CommitGateConfig:
     min_strength_margin: float = 0.05
     min_context_diversity: int = 8
     require_leader_to_be_self: bool = True
+    release_after: int = 6
 
 
 class SelfModel:
@@ -37,6 +38,7 @@ class SelfModel:
 
         self._candidate: Optional[str] = None
         self._candidate_streak: int = 0
+        self._loss_streak = 0
 
     # ==================================================
     # MODE UPDATE
@@ -94,7 +96,20 @@ class SelfModel:
     ) -> Dict[str, Any]:
 
         if self.locked_invariant is not None:
-            return {"action": "none", "reason": "already_locked"}
+            supported = (
+                leader_symbol == self.locked_invariant
+                and candidate_strength >= self.cfg.min_candidate_strength
+                and integrity_score >= self.cfg.min_integrity
+            )
+            self._loss_streak = 0 if supported else self._loss_streak + 1
+            if self._loss_streak < self.cfg.release_after:
+                return {"action": "none", "reason": "maintaining"}
+            symbol = self.locked_invariant
+            self.locked_invariant = None
+            self._candidate = None
+            self._candidate_streak = 0
+            self._loss_streak = 0
+            return {"action": "release_invariant", "symbol": symbol}
 
         mode = self.state.get("mode", "unknown")
         integrity_score = float(integrity_score or 0.0)

@@ -29,6 +29,7 @@ class MeaningStore:
 
         self.usage_count: Dict[str, int] = {}
         self.context_map: Dict[str, List[List[str]]] = {}
+        self._distinct_contexts: Dict[str, set[tuple[str, ...]]] = {}
 
         self.stable_strength: Dict[str, float] = {}
         self.reinforcement_strength: Dict[str, float] = {}
@@ -66,6 +67,9 @@ class MeaningStore:
         found: Dict[str, str] = {}
         tokens = self._filtered_tokens(tokens)
 
+        context_key = tuple(sorted(set(tokens)))
+        for token in context_key:
+            self._distinct_contexts.setdefault(token, set()).add(context_key)
         for t in tokens:
             self._observe_usage(t, tokens)
             if t in self.invariants:
@@ -123,7 +127,7 @@ class MeaningStore:
     def reinforce_from_goal(self, achieved_goal: str, tokens: List[str]) -> Dict[str, Any]:
         """
         Strengthen meaning when a goal is achieved.
-        After invariant lock, the invariant itself is no longer further amplified.
+        Committed symbols remain subject to reinforcement and decay.
         """
         tokens = self._filtered_tokens(tokens)
         anchor = self.goal_symbol_map.get(achieved_goal)
@@ -145,29 +149,11 @@ class MeaningStore:
         if not symbol or self._is_meta(symbol):
             return {"reinforced": None, "definition": None}
 
-        if self.invariant_symbol is not None and symbol == self.invariant_symbol:
-            return {
-                "reinforced": None,
-                "definition": self.invariants.get(symbol),
-                "reason": "locked_invariant_no_growth",
-            }
-
         self.reinforcement_strength[symbol] = self.reinforcement_strength.get(symbol, 0.0) + 1.0
         self.stable_strength[symbol] = self.stable_strength.get(symbol, 0.0) + 0.5
 
-        base = (
-            self.invariants.get(symbol)
-            or self.definitions.get(symbol)
-            or f"{symbol} is an emerging symbolic construct."
-        )
-        strengthened = f"{base} (reinforced via achieved goal: '{achieved_goal}')"
-
-        if symbol in self.invariants:
-            strengthened = self.invariants[symbol]
-        else:
-            self.definitions[symbol] = strengthened
-
-        return {"reinforced": symbol, "definition": strengthened}
+        definition = self.definitions.setdefault(symbol, f"{symbol} is an emerging symbolic construct.")
+        return {"reinforced": symbol, "definition": definition}
 
     # --------------------------------------------------
     # STRUCTURAL REINFORCEMENT
@@ -178,9 +164,6 @@ class MeaningStore:
             return {"reinforced": None, "reason": "invalid_token"}
 
         token = str(token)
-
-        if self.invariant_symbol is not None and token == self.invariant_symbol:
-            return {"reinforced": None, "reason": "locked_invariant_no_growth"}
 
         self.reinforcement_strength[token] = self.reinforcement_strength.get(token, 0.0) + float(amount)
         self.stable_strength[token] = self.stable_strength.get(token, 0.0) + (0.25 * float(amount))
@@ -196,15 +179,11 @@ class MeaningStore:
 
     def decay(self):
         for sym in list(self.stable_strength.keys()):
-            if sym in self.invariants:
-                continue
             self.stable_strength[sym] *= (1.0 - self.decay_rate)
             if self.stable_strength[sym] < 0.05:
                 del self.stable_strength[sym]
 
         for sym in list(self.reinforcement_strength.keys()):
-            if sym in self.invariants:
-                continue
             self.reinforcement_strength[sym] *= (1.0 - self.decay_rate)
             if self.reinforcement_strength[sym] < 0.05:
                 del self.reinforcement_strength[sym]
@@ -274,15 +253,7 @@ class MeaningStore:
         if not symbol or self._is_meta(symbol):
             return 0
 
-        contexts = self.context_map.get(symbol, [])
-        unique_contexts = set()
-
-        for ctx in contexts:
-            filtered = tuple(sorted(set(self._filtered_tokens(ctx))))
-            if filtered:
-                unique_contexts.add(filtered)
-
-        return len(unique_contexts)
+        return len(self._distinct_contexts.get(symbol, ()))
 
     # --------------------------------------------------
     # INVARIANT LOCKING
@@ -299,21 +270,17 @@ class MeaningStore:
                 "invariant": self.invariant_symbol,
             }
 
-        definition = self.definitions.get(symbol) or f"{symbol} is a fixed invariant."
+        definition = self.definitions.get(symbol) or f"{symbol} is the current invariant."
 
         self.invariant_symbol = symbol
         self.invariants[symbol] = definition
 
-        self.stable_strength[symbol] = max(
-            self.stable_strength.get(symbol, 0.0),
-            self.commit_threshold,
-        )
-        self.reinforcement_strength[symbol] = max(
-            self.reinforcement_strength.get(symbol, 0.0),
-            self.commit_threshold,
-        )
-
         return {"locked": symbol, "definition": definition}
+
+    def release_invariant(self):
+        if self.invariant_symbol is not None:
+            self.invariants.pop(self.invariant_symbol, None)
+            self.invariant_symbol = None
 
     # --------------------------------------------------
     # EXPLICIT EXTENSION

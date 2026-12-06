@@ -27,16 +27,10 @@ class Interpreter:
         biased_tokens = self._apply_symbolic_bias(raw_tokens)
 
         definitions = self._define(biased_tokens)
-        goals = self._infer_goals(biased_tokens)
+        evidence = self._goal_evidence(biased_tokens)
 
-        relations = []
-
-        if len(biased_tokens) >= 3:
-            for i in range(len(biased_tokens) - 2):
-                a = biased_tokens[i]
-                rel = biased_tokens[i + 1]
-                b = biased_tokens[i + 2]
-                relations.append((a, rel, b))
+        # Salience changes evidential weight, never the syntax of a relation.
+        relations = list(zip(raw_tokens, raw_tokens[1:], raw_tokens[2:]))
 
         return {
             "input": input_text,
@@ -45,11 +39,12 @@ class Interpreter:
             "relations": relations,
             "definitions": definitions,
             "score": float(self.integrity.score(input_text)),
-            "goals": goals,
+            "goals": list(evidence),
+            "goal_evidence": evidence,
         }
 
     # --------------------------------------------------
-    # SYMBOLIC BIASING (CORE MIRROR-1 LOGIC)
+    # SYMBOLIC BIASING
     # --------------------------------------------------
 
     def _apply_symbolic_bias(self, tokens: List[str]) -> List[str]:
@@ -72,23 +67,11 @@ class Interpreter:
             "reinforcement_strength",
             {}
         )
-        reinforced = set(reinforced_strength.keys())
-
         biased: List[str] = []
-
-        for t in tokens:
-            biased.append(t)
-
-            # Tier 1: Reinforced symbols (bounded, saturating)
-            if t in reinforced:
-                strength = float(reinforced_strength.get(t, 0.0))
-                extra = 1 if strength > 1.0 else 0
-                for _ in range(extra):
-                    biased.append(t)
-
-            # Tier 2: Short-term memory pressure
-            elif t in dominant:
-                biased.append(t)
+        for token in tokens:
+            biased.append(token)
+            if reinforced_strength.get(token, 0.0) > 1.0 or token in dominant:
+                biased.append(token)
 
         return biased
 
@@ -115,27 +98,14 @@ class Interpreter:
     # GOAL INFERENCE (BIAS-AWARE)
     # --------------------------------------------------
 
-    def _infer_goals(self, tokens: List[str]) -> List[str]:
-        """
-        Goals emerge from biased tokens.
-        Reinforced symbols fire goals faster, but goals still decay naturally.
-        """
+    def _goal_evidence(self, tokens: List[str]) -> Dict[str, int]:
+        """Credit at most two observations per goal per stimulus."""
         counts = Counter(tokens)
-        goals: List[str] = []
-
-        if counts.get("mirror", 0) >= 1:
-            goals.append("Define reflection logic")
-
-        if counts.get("recursion", 0) >= 1:
-            goals.append("Trace previous meaning loops")
-
-        if counts.get("self", 0) >= 1 or counts.get("observer", 0) >= 1:
-            goals.append("Bind observer to current interpretation")
-
-        if counts.get("origin", 0) >= 1:
-            goals.append("Determine first symbolic state")
-
-        if counts.get("loop", 0) >= 1:
-            goals.append("Evaluate symbolic recursion")
-
-        return goals
+        support = {
+            "Define reflection logic": counts["mirror"],
+            "Trace previous meaning loops": counts["recursion"],
+            "Bind observer to current interpretation": max(counts["self"], counts["observer"]),
+            "Determine first symbolic state": counts["origin"],
+            "Evaluate symbolic recursion": counts["loop"],
+        }
+        return {goal: min(weight, 2) for goal, weight in support.items() if weight}

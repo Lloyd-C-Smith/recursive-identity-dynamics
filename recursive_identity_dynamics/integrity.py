@@ -3,25 +3,7 @@ from __future__ import annotations
 
 
 class Integrity:
-    """
-    Structural Integrity Model for Mirror-1
-
-    Integrity ∈ [0, 1] represents:
-
-    - Recursive structural coherence (goal-loop stability)
-    - Observer binding strength
-    - Absence of contradictions
-    - Temporal smoothness (prevents oscillation spikes)
-
-    Integrity is NOT based on:
-    - Word count
-    - Lexical diversity
-    - Input length
-
-    This aligns directly with the thesis:
-
-        Intelligence = recursive symbolic loop + observer binding
-    """
+    """Smooth the symbolic goal-continuity and binding scores after conflict penalties."""
 
     def __init__(self):
         self.previous_score: float = 0.0

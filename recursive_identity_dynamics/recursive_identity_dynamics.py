@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-import yaml
+import argparse
 import json
 import random
+from itertools import islice
 from typing import Dict, Any
+
+import yaml
 
 from memory import Memory
 from observer import Observer
@@ -33,7 +36,7 @@ TOKENS = [
 COMPETITOR_SYMBOLS = ("self", "mirror", "loop", "observer", "origin")
 
 
-def auto_stimulus(turn: int) -> str:
+def auto_stimulus(turn: int, rng=random) -> str:
     """
     Generate a more competitive symbolic field.
     """
@@ -58,15 +61,13 @@ def auto_stimulus(turn: int) -> str:
 
     if turn < 1000:
         weighted_pool = patterns[:12] + patterns[:12] + patterns[12:15]
-    elif turn < 2500:
-        weighted_pool = patterns[:12] + patterns[12:15]
     else:
         weighted_pool = patterns
 
-    noise = random.sample(TOKENS, k=random.randint(2, 4))
+    noise = rng.sample(TOKENS, k=rng.randint(2, 4))
 
-    if random.random() < 0.8:
-        chosen = random.choice(weighted_pool)
+    if rng.random() < 0.8:
+        chosen = rng.choice(weighted_pool)
     else:
         chosen = noise
 
@@ -79,6 +80,12 @@ class RecursiveIdentityDynamics:
         print("Initializing Recursive Identity Dynamics")
 
         self.cfg = cfg
+        self.seed = cfg.get("seed")
+        if self.seed is None:
+            self.seed = random.getrandbits(64)
+        self.rng = random.Random(self.seed)
+        self.late_bias = cfg.get("late_bias", True)
+        self.reinforcement_blocked_until = 0
         self.memory = Memory(verbose=False)
         self.observer = Observer(
             identity="observer",
@@ -91,7 +98,7 @@ class RecursiveIdentityDynamics:
         self.goal_loop = GoalLoop(cfg)
         self.goal_loop.ensure_self_goal()
         self.self_model = SelfModel()
-        self.integrity_filter = IntegrityFilter()
+        self.integrity_filter = IntegrityFilter(self.self_model.cfg.min_integrity)
 
         self.interpreter = Interpreter(
             cfg=cfg,
@@ -116,75 +123,51 @@ class RecursiveIdentityDynamics:
 
         self.memory.store("interpretation", interpretation)
 
-        for t in tokens:
-            self.symbol_graph.add_symbol(t)
-
-        for i in range(len(tokens)):
-            for j in range(i + 1, len(tokens)):
-                self.symbol_graph.relate(tokens[i], "co_occurs", tokens[j])
+        raw_tokens = interpretation["raw_tokens"]
+        for index, token in enumerate(raw_tokens):
+            self.symbol_graph.add_symbol(token)
+            for other in raw_tokens[index + 1:]:
+                self.symbol_graph.relate(token, "co_occurs", other)
 
         for rel in relations:
             if isinstance(rel, (list, tuple)) and len(rel) == 3:
                 a, relation, b = rel
                 self.symbol_graph.relate(a, relation, b)
 
-        for t in tokens:
-            inferred = self.symbol_graph.infer_transitive(t)
-            for inf in inferred:
-                self.symbol_graph.add_symbol(inf)
-
+        self.goal_loop.update_from_interpretation(interpretation)
+        events = self.goal_loop.consume_events()
         self.meaning_store.extract(tokens)
-
-        if self.self_model.locked_invariant is None:
-            present_competitors = [s for s in COMPETITOR_SYMBOLS if s in tokens]
-            for sym in present_competitors:
-                self.meaning_store.reinforce_token(
-                    sym,
-                    amount=0.06,
-                    reason="competitive_field_presence",
-                )
-
         self.meaning_store.decay()
 
-        # ----------------------------------------------
-        #  CONVERGENCE PRESSURE
-        # ----------------------------------------------
-        if self.turn > 2000:
-            for sym, strength in list(self.meaning_store.reinforcement_strength.items()):
+        can_reinforce = self.turn > self.reinforcement_blocked_until
+        if can_reinforce:
+            for sym in COMPETITOR_SYMBOLS:
+                if sym in tokens:
+                    self.meaning_store.reinforce_token(
+                        sym, amount=0.06, reason="competitive_field_presence"
+                    )
+            for goal in events["achieved"]:
+                self.meaning_store.reinforce_from_goal(goal, tokens)
+
+        if self.late_bias and self.turn > 2000:
+            strengths = self.meaning_store.reinforcement_strength
+            for sym in strengths:
                 if sym != "self":
-                    self.meaning_store.reinforcement_strength[sym] *= 0.992
-
-        # slight late-phase self bias (SAFE VERSION)
-        if self.turn > 3000 and self.self_model.locked_invariant is None:
-            if "self" in self.meaning_store.reinforcement_strength:
-                self.meaning_store.reinforcement_strength["self"] *= 1.001
-        # ----------------------------------------------
-
-        self.goal_loop.update_from_interpretation(interpretation)
-
-        events = self.goal_loop.consume_events()
-        for achieved_goal in events.get("achieved", []):
-            self.meaning_store.reinforce_from_goal(achieved_goal, tokens)
+                    strengths[sym] *= 0.992
+            if can_reinforce and self.turn > 3000 and "self" in strengths:
+                strengths["self"] *= 1.001
 
         dominant = self.meaning_store.dominant_symbols()
 
         self_alignment = "self" in tokens
         self.self_model.update_binding(self_alignment)
 
-        loop_score = self.goal_loop.coherence_score()
-        meaning_pressure = 1.0 if dominant else 0.5
-        coherence = loop_score * meaning_pressure
-
+        coherence = self.goal_loop.coherence_score()
         contradictions = self.contradiction_engine.detect()
-
-        structural_coherence = min(
-            1.0,
-            coherence + 0.45 * self.self_model.binding_strength
-        )
 
         integrity_score = self.integrity.reflect(
             stimulus=stimulus,
-            coherence=structural_coherence,
+            coherence=coherence,
             binding_strength=self.self_model.binding_strength,
             contradiction_count=len(contradictions),
         )
@@ -204,6 +187,16 @@ class RecursiveIdentityDynamics:
         )
 
         intervention = self.integrity_filter.evaluate()
+        action = intervention["action"]
+        if action == "downgrade_mode":
+            self.self_model.state["mode"] = intervention["target_mode"]
+        elif action == "inject_goal":
+            self.goal_loop.set_goal(intervention["goal"], source="intervention")
+            self.self_model.state["active_goals"] = self.goal_loop.evaluate()
+        elif action == "block_reinforcement":
+            # The score evaluates this completed update. The pause covers the
+            # next duration updates, independent of CPU speed.
+            self.reinforcement_blocked_until = self.turn + intervention["duration"]
 
         leader, leader_strength = self.meaning_store.leading_symbol(
             candidates=COMPETITOR_SYMBOLS
@@ -229,12 +222,22 @@ class RecursiveIdentityDynamics:
 
         if gate.get("action") == "lock_invariant":
             symbol = gate.get("symbol")
-            self.observer.bind_invariant(symbol)
+            self.observer.bind_invariant(symbol, turn=self.turn)
             self.meaning_store.lock_invariant(symbol)
             print(f"Invariant locked: '{symbol}' at turn {self.turn}")
+        elif gate["action"] == "release_invariant":
+            self.meaning_store.release_invariant()
+            self.observer.release_invariant(turn=self.turn)
+
+        self.observer.observe(
+            stimulus, tokens, interpretation["definitions"], integrity_score, self.goal_loop.evaluate()
+        )
 
         return {
             "turn": self.turn,
+            "coherence": coherence,
+            "gate": gate,
+            "intervention": intervention,
             "integrity": integrity_score,
             "binding": self.self_model.binding_strength,
             "dominant": dominant,
@@ -246,12 +249,16 @@ class RecursiveIdentityDynamics:
             "invariant": self.self_model.locked_invariant,
         }
 
-    def run(self, steps: int = 5000):
-        print(f"Running for {steps} steps\n")
-
-        for i in range(steps):
-            stim = auto_stimulus(i)
-            state = self.step(stim)
+    def run(self, steps: int | None = None, *, stimuli=None, summary_path="summary.json"):
+        if steps is not None and steps < 0:
+            raise ValueError("steps must be non-negative")
+        if stimuli is None:
+            count = 5000 if steps is None else steps
+            stimuli = (auto_stimulus(self.turn, self.rng) for _ in range(count))
+        elif steps is not None:
+            stimuli = islice(stimuli, steps)
+        for i, stimulus in enumerate(stimuli):
+            state = self.step(stimulus.rstrip("\r\n"))
 
             if i % 100 == 0:
                 print(
@@ -267,7 +274,7 @@ class RecursiveIdentityDynamics:
                     f"invariant={state['invariant']}"
                 )
 
-        self.export_summary()
+        self.export_summary(summary_path)
 
     def export_summary(self, path: str = "summary.json"):
         leader, leader_strength = self.meaning_store.leading_symbol(
@@ -276,6 +283,14 @@ class RecursiveIdentityDynamics:
 
         summary = {
             "steps": self.turn,
+            "seed": self.seed,
+            "commitment_events": [
+                {"turn": event["turn"], "type": event["type"], "symbol": event["symbol"]}
+                for event in self.observer.history
+                if event["type"] in {"invariant_locked", "invariant_released"}
+            ],
+            "late_bias": self.late_bias,
+            "coherence": self.goal_loop.coherence_score(),
             "locked_invariant": self.self_model.locked_invariant,
             "final_binding": round(self.self_model.binding_strength, 4),
             "competitive_leader": leader,
@@ -292,14 +307,35 @@ class RecursiveIdentityDynamics:
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Run the symbolic RID model.")
+    parser.add_argument("--config", help="YAML configuration (default: config.yaml if present)")
+    parser.add_argument("--seed", type=int, help="seed for generated inputs")
+    parser.add_argument("--steps", type=int, help="number of updates (default 5000, or entire input file)")
+    parser.add_argument("--stimuli", help="replay a text file containing one stimulus per line")
+    parser.add_argument("--summary", default="summary.json", help="output JSON path")
+    parser.add_argument("--no-late-bias", action="store_true", help="disable scheduled convergence pressure")
+    args = parser.parse_args()
+    if args.steps is not None and args.steps < 0:
+        parser.error("--steps must be non-negative")
     try:
-        with open("config.yaml", "r", encoding="utf-8") as f:
+        with open(args.config or "config.yaml", encoding="utf-8") as f:
             cfg = yaml.safe_load(f) or {}
     except FileNotFoundError:
+        if args.config:
+            parser.error(f"config file does not exist: {args.config}")
         cfg = {}
-
+    if not isinstance(cfg, dict):
+        parser.error("configuration must be a YAML mapping")
+    if args.seed is not None:
+        cfg["seed"] = args.seed
+    if args.no_late_bias:
+        cfg["late_bias"] = False
     engine = RecursiveIdentityDynamics(cfg)
-    engine.run()
+    if args.stimuli:
+        with open(args.stimuli, encoding="utf-8") as inputs:
+            engine.run(args.steps, stimuli=inputs, summary_path=args.summary)
+    else:
+        engine.run(args.steps, summary_path=args.summary)
 
 
 if __name__ == "__main__":

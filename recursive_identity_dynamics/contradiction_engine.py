@@ -33,16 +33,7 @@ class ContradictionEngine:
                 if rel == "contradicts":
                     negated.add(target)
 
-            # Multi-hop contradiction:
-            # if symbol implies X AND contradicts X
-            for target in implied:
-                if target in negated:
-                    contradictions.append((symbol, target))
-
-            # Reverse case:
-            # if symbol contradicts something it implies indirectly
-            for neg in negated:
-                if neg in implied:
-                    contradictions.append((symbol, neg))
+            for target in sorted(implied & negated):
+                contradictions.append((symbol, target))
 
         return contradictions

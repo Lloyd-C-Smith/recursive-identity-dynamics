@@ -1,6 +1,6 @@
 # goal_loop.py
 from typing import List, Dict, Any, Optional
-import time
+from collections import deque
 
 
 class GoalLoop:
@@ -11,6 +11,9 @@ class GoalLoop:
         self.cfg = cfg or {}
         self.goals: List[Dict[str, Any]] = []
 
+        self.turn = 0
+        self._previous_goals: set[str] = set()
+        self._agreement = deque(maxlen=10)
         self._events = {
             "achieved": [],
             "abandoned": [],
@@ -22,18 +25,24 @@ class GoalLoop:
     # --------------------------------------------------
 
     def set_goal(self, goal: str, priority: int = 1, source: str = "inferred"):
-        if self._goal_exists(goal):
+        existing = next((item for item in self.goals if item["goal"] == goal), None)
+        if existing is not None and existing["state"] == "pending":
             return
-
-        self.goals.append({
+        record = {
             "goal": goal,
             "priority": priority,
             "state": "pending",
             "source": source,
-            "created_at": time.time(),
+            "created_at": self.turn,
             "resolved_at": None,
             "attempts": 0,
-        })
+            "evidence": 0,
+            "misses": 0,
+        }
+        if existing is None:
+            self.goals.append(record)
+        else:
+            existing.update(record)
 
     def ensure_self_goal(self):
         self.set_goal(
@@ -52,35 +61,44 @@ class GoalLoop:
     # --------------------------------------------------
 
     def update_from_interpretation(self, interpretation: Dict[str, Any]):
-        detected = interpretation.get("goals", []) or []
+        self.turn += 1
+        goals = interpretation.get("goals") or []
+        detected = set(goals)
+        evidence = interpretation.get("goal_evidence") or {}
+        # Measure persistence of observed goal structure over the last ten
+        # transitions. Two empty observations provide no evidence of coherence.
+        if self.turn > 1:
+            union = self._previous_goals | detected
+            overlap = self._previous_goals & detected
+            self._agreement.append(len(overlap) / len(union) if union else 0.0)
+        for goal in goals:
+            if goal not in self._previous_goals:
+                self.set_goal(goal)
 
         for g in self.goals:
             if g["state"] != "pending":
                 continue
-
-            if g["goal"] == self.SELF_GOAL:
-                g["attempts"] += 1
+            g["attempts"] += 1
+            name = g["goal"]
+            if name == self.SELF_GOAL:
                 continue
-
-            if g["goal"] in detected:
-                g["attempts"] += 1
-                if g["attempts"] >= self._achieve_after:
+            support = evidence.get(name, int(name in detected))
+            if name == "Re-open interpretive space":
+                support = int(bool(detected - self._previous_goals))
+            if support:
+                g["misses"] = 0
+                g["evidence"] += support
+                if g["evidence"] >= self._achieve_after:
                     self._mark_achieved(g)
             else:
-                g["attempts"] += 1
-                if g["attempts"] >= self._abandon_after:
+                g["misses"] += 1
+                if g["misses"] >= self._abandon_after:
                     self._mark_abandoned(g)
-
-    # --------------------------------------------------
+        self._previous_goals = detected
 
     def coherence_score(self) -> float:
-        for g in self.goals:
-            if g["goal"] == self.SELF_GOAL and g["state"] == "pending":
-                # Soft asymptotic rise instead of hard plateau
-                return round(1 - (1 / (1 + g["attempts"])), 3)
-        return 0.0
-
-    # --------------------------------------------------
+        """Mean Jaccard overlap of adjacent inferred-goal sets."""
+        return sum(self._agreement) / len(self._agreement) if self._agreement else 0.0
 
     def consume_events(self):
         out = {
@@ -95,13 +113,10 @@ class GoalLoop:
 
     def _mark_achieved(self, goal_obj):
         goal_obj["state"] = "achieved"
-        goal_obj["resolved_at"] = time.time()
+        goal_obj["resolved_at"] = self.turn
         self._events["achieved"].append(goal_obj["goal"])
 
     def _mark_abandoned(self, goal_obj):
         goal_obj["state"] = "abandoned"
-        goal_obj["resolved_at"] = time.time()
+        goal_obj["resolved_at"] = self.turn
         self._events["abandoned"].append(goal_obj["goal"])
-
-    def _goal_exists(self, goal: str) -> bool:
-        return any(g["goal"] == goal for g in self.goals)
