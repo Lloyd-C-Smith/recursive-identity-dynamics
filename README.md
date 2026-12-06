@@ -2,73 +2,68 @@
 
 ### Recursive Identity and Observer Dynamics
 
-**A computational research project on symbolic persistence, recursive self-representation and organisational continuity.**
+**Identity as an attractor. Observation as participation. Reality as a problem of recursive organisation.**
 
-MIRROR investigates how a system's internal representations develop through repeated interaction, how some representations become stable, and whether representations of the system itself can contribute to the persistence of its organisation.
+What if identity is not a thing that survives change, but the organisation of change around an invariant? What if an observer is not fundamentally outside the world it describes, but a process within that world whose representations participate in its subsequent evolution?
 
-The project connects a philosophical question about identity through change with a computational question about the mechanisms that produce stable patterns. Its existing implementation, **Recursive Identity Dynamics (RID)**, models symbolic reinforcement, memory, competition, decay and threshold-based commitment.
+MIRROR is an ambitious research programme investigating these questions through philosophy, dynamical systems and computational experimentation. Its existing implementation, **Recursive Identity Dynamics (RID)**, is a laboratory for symbolic persistence under memory, reinforcement, competition, decay and constraint.
 
-**Central research question:** Under what conditions does self-representation contribute causally to a system's organisational persistence?
+## The radical thesis
 
-## Project scope
+MIRROR proposes that identity is better understood as a dynamically maintained organisation than as an immutable substance. A system can change its constituent states while preserving a pattern that structures its future transitions.
 
-**MIRROR** names the research project: **Meta-Interpreter for Recursive Representation and Observer Re-binding**. Here, observer re-binding refers to updating the correspondence between a system's self-representation and its changing state. The name describes the conceptual scope, not a claim that all of its components are implemented.
+The deeper conjecture is that recursive self-representation can become an organising force: a system's representation of itself may help determine what that system subsequently becomes.
 
-**Recursive Identity Dynamics (RID)** remains the name of the existing computational model. The original source directory, class names and repository address are retained.
+This opens a research programme extending from symbolic identity to endogenous observerhood, reciprocal modelling and the relationship between representation and reality. These are hypotheses to investigate, not discoveries already established by the software.
 
-The project distinguishes three levels of analysis: the philosophical interpretation of identity, the specification of computational mechanisms, and the evidence obtained from particular runs. Claims at one level do not automatically establish claims at another.
+## MIRROR and RID
 
-## Theoretical and philosophical foundations
+**MIRROR** — Meta-Interpreter for Recursive Representation and Observer Re-binding — names the broader theoretical programme. Observer re-binding refers to updating the correspondence between a system's self-representation and its changing state.
 
-### Representation and external reality
+**RID** is the existing computational model. The original source directory, class names and repository address are retained.
 
-The project distinguishes a physical or simulated process from a system's internal representation of that process. A representation is evaluated by its relation to what it represents, not solely by its internal consistency.
+## The self as a privileged attractor
 
-This distinction separates **coherence** from **accuracy**. A computational score for consistency is not, by itself, a measure of correspondence with an environment. MIRROR's philosophical starting point is that interpreters are components of the systems they investigate, rather than external prerequisites for those systems to exist.
+RID deliberately privileges the symbol `self`. This is an architectural choice, not an accidental defect. Symmetry breaking, initial conditions and inductive biases are legitimate ingredients of dynamical systems.
 
-### Representational state spaces and constraints
+The experiment is not intended to demonstrate that a system invents the concept of self from nothing. It investigates how a designated candidate acquires strength, contextual breadth, dominance and persistent commitment through repeated updates.
 
-A **representational state space** specifies the internal configurations available to a model. **Constraints** specify which configurations and transitions are permitted or favoured by its architecture, update rules, memory and inputs.
+A privileged candidate and a dynamically maintained attractor are conceptually distinct. The former specifies a bias; the latter concerns the resulting dynamics. Privileging a candidate does not by itself demonstrate an attractor, nor does it preclude one.
 
-In RID, the represented information includes symbols, contextual associations, relation graphs and accumulated strengths. Reinforcement, competition, decay and gating rules constrain how this information changes. Persistence must therefore be analysed in relation to the mechanisms and input conditions that produce it, rather than attributed to a symbol merely because it survives.
+The ambitious question is whether recursive reinforcement can produce a regime in which identity becomes an organising constraint on subsequent interpretation, rather than merely a surviving label.
 
-### Recursive self-modelling
+## A dynamical research framework
 
-**Recursive self-modelling** refers here to a proposed mechanism in which a system represents aspects of its own state or activity, and those representations influence subsequent state transitions. The representation and the represented process then participate in the same causal dynamics.
+As a proposed abstraction, let the internal state be x, the incoming stimulus be u, and the self-representation be s. A coupled system can be expressed as:
 
-This is a stronger claim than recurrence alone. A system can depend on its previous state without maintaining an informative representation of itself. Likewise, a variable named `self` does not establish that such a representation exists. The relevant questions concern what information a representation carries, how it is updated and what difference it makes to the system's behaviour.
+```text
+x(t+1) = F(x(t), s(t), u(t))
+s(t+1) = G(s(t), x(t), u(t))
+```
 
-### Identity as organisational persistence
+The important possibility is a feedback relation: the system updates its representation of itself, and that representation influences the system's future organisation.
 
-The working philosophical hypothesis is that identity can be investigated through **continuity of organisation**, rather than treated as a fixed internal object or an unchanged symbolic label.
+An identity attractor, in the stronger dynamical sense, would be an invariant or recurrent set with a basin of attraction and measurable recovery after perturbation. In a stochastic or time-dependent system, the appropriate notion of stability must be specified accordingly. A dominant token or a commitment event alone is not proof of such an attractor.
 
-For this hypothesis to support empirical analysis, the relevant organisation must be specified: which relations, functional properties or update mechanisms are expected to persist, over what interval, and under which changes in input or internal state. Persistence of a label, persistence of a pattern and maintenance of a functional organisation are distinct outcomes.
+This abstraction describes the research target, not a claim that the current implementation realises every component of it.
 
-The project's question is not simply whether a representation remains dominant. It is whether self-representation contributes to maintaining specified organisational properties as the system changes.
+## Beyond identity: the observer within reality
 
-### Endogenous observation and model updating
+MIRROR explores a progression of increasingly ambitious questions:
 
-An **endogenous observer** is used here as a functional concept: an information-registering and model-updating process that is itself part of the system being described. Its representations must account for changes in both its environment and its own activity.
+- **Identity:** Can continuity of organisation persist despite changes in constituent states?
+- **Recursive self-modelling:** Can a representation of the system become causally important to its own persistence?
+- **Endogenous observation:** Can an information-registering process model its environment while accounting for its own participation in that environment?
+- **Reciprocal modelling:** Can interacting observers jointly generate stable relational structures through mutual representation and action?
+- **Ontology:** To what extent are the structures available to an observer shaped by the interplay between external constraints and recursive interpretation?
 
-The philosophical issue is how an internal model can include the participation of the process constructing it. Computationally, this requires specifying the represented variables, the update relation and the effects of that representation on subsequent behaviour. It does not follow from giving a component an observer-related name.
+The last question motivates a speculative view of reality as an interplay between constraint and interpretation. It does not imply that belief alone changes external physical laws. Internal coherence and external accuracy remain distinct; the environment constrains which interpretations succeed.
 
-### Interacting systems and reciprocal modelling
-
-The same framework can be stated for interacting systems that represent aspects of one another. In this setting, **reciprocal modelling** concerns how each system's representations and actions affect the other's state and subsequent model updates.
-
-This extends the philosophical account from individual persistence to relational organisation. It describes part of MIRROR's theoretical scope; the current RID implementation does not establish a multi-system reciprocal-modelling capability.
-
-### Evidence and interpretation
-
-The central distinction is between **observing persistence** and **identifying its cause**. Evidence that self-representation contributes to persistence would require a defined organisational measure and controlled comparisons that alter the self-representational mechanism while accounting for input history, memory and reinforcement. Merely observing a stable token cannot distinguish those explanations.
-
-This is a criterion for interpreting the research question, not a claim that the present implementation has already satisfied it. The framework treats identity and observation as explicitly defined research concepts; it does not assume that symbolic stabilisation demonstrates conscious experience.
+The programme also asks whether recursive organisation could illuminate the functional prerequisites of consciousness. It does not equate symbolic stability with subjective experience.
 
 ## The computational model
 
-RID provides a concrete setting for studying **recursive symbolic stabilisation**: how representations acquire persistence, dominance and commitment under repeated interpretation, memory, reinforcement, competition, decay and constraint.
-
-On each iteration, the existing model:
+RID makes recursive symbolic stabilisation inspectable. On each iteration, the existing model:
 
 1. Tokenises an incoming stimulus and stores a symbolic memory trace.
 2. Updates a directed, typed graph of symbol relations.
@@ -77,15 +72,28 @@ On each iteration, the existing model:
 5. Computes operational coherence and integrity scores and checks graph-based contradictions.
 6. Evaluates whether the designated candidate meets the conditions for stable commitment.
 
-The model makes these mechanisms inspectable. Its immediate computational question is narrower than the project's philosophical question: **under what configured conditions does a symbolic representation stabilise?**
+In the current implementation, `self` is the sole eligible invariant. Its commitment gate requires a minimum number of turns, leadership over configured competitors, sufficient strength and margin, contextual diversity, integrity, an allowed stabilisation mode and persistence across consecutive evaluations.
 
-### Current implementation and scope
+The architecture uses hand-designed vocabulary, rules, scoring functions and thresholds. Stimulus distributions change over a run, and additional late-phase pressure favours `self`. Meanings are stored or templated descriptions rather than learned semantic representations. Coherence, integrity, binding and contradiction are operational metrics.
 
-In the present implementation, `self` is the **sole eligible invariant**. Its commitment gate requires a minimum number of turns, leadership over configured competitors, sufficient strength and margin, contextual diversity, integrity, an allowed stabilisation mode and persistence across consecutive evaluations.
+A successful lock establishes that the configured commitment criteria were met. Whether the resulting dynamics exhibit robust attraction, functional self-modelling or causal organisational persistence remains an empirical question.
 
-The model uses hand-designed vocabulary, rules, scoring functions and thresholds. Its stimulus distribution changes over a run, and its update loop applies additional late-phase pressure favouring `self`. Symbol meanings are stored or templated descriptions rather than learned semantic representations. Coherence, integrity, binding and contradiction are program-defined operational metrics, not psychological measurements.
+## The experimental frontier
 
-Consequently, a successful lock demonstrates that the configured commitment conditions were met—not that the system independently discovered an identity. The existing model does not establish consciousness, observerhood or that self-representation causally maintains a system's organisation. Endogenous observation and reciprocal modelling belong to the broader theoretical framework, rather than demonstrated capabilities of this implementation.
+The next stage is not necessarily to remove the self bias. It is to understand what the biased architecture actually does.
+
+| Research question | Proposed test |
+| --- | --- |
+| Does identity recover after disruption? | Perturb symbolic strengths and memory; measure recovery and failure rates. |
+| Is dominance robust or externally sustained? | Vary reinforcement and late-phase pressure; compare persistence after pressure is withdrawn. |
+| Does recursion contribute beyond bias? | Compare matched systems with and without recursive feedback while retaining the same initial privilege. |
+| Is identity organisational rather than lexical? | Relabel the designated candidate and test preservation of functional relations. |
+| Does self-representation make a causal difference? | Intervene on its informational content and feedback pathways; measure specified organisational outcomes. |
+| Can observers co-organise? | Extend the architecture to interacting systems with reciprocal models and controlled coupling. |
+
+These are proposed experiments, not reported results. They should be evaluated across controlled seeds, matched input histories and explicit stability metrics.
+
+The goal is to distinguish imposed persistence, dynamically maintained identity and functional self-representation — and to discover where one becomes another.
 
 ## Run the existing model
 
