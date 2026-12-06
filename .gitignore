@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 /summary.json
+/build/
+/dist/
+*.egg-info/
+/agents.sqlite3*

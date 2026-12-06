@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recursive-identity-dynamics"
+version = "2.1.0"
+description = "An embedded identity and commitment engine for Python agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Lloyd Christopher Smith"}]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Lloyd-C-Smith/recursive-identity-dynamics"
+
+[tool.setuptools]
+packages = ["rid_identity", "rid_v2"]

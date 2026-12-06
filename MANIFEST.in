@@ -1,0 +1,3 @@
+include requirements.txt tests/__init__.py examples/agent_memory.py
+recursive-include recursive_identity_dynamics *.py *.json
+include docs/research.md
