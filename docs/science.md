@@ -1,4 +1,6 @@
-# The scientific self (RID 4.0)
+# The scientific self (RID 4.x)
+
+Version 4.1 extends this API with [critical-observer design, identifiability and calibration](critical.md).
 
 ## Host contract and continuity
 
@@ -10,19 +12,20 @@ The host authorizes candidate interventions, ensures controlled measurements and
 
 ## State-dependent inference
 
-For each context and action, retain the most recent 64 paired states `(before, after)`. For every output signal the target is `after - before`. Fit three nested feature families:
+For each context and action, retain the most recent 64 paired states `(before, after)`. For every output signal the target is `after - before`. Fit three nested increment families and a local absolute-outcome candidate:
 
 1. Constant delta: intercept only.
 2. Affine delta: intercept and all measured initial signals.
 3. Quadratic delta: the affine features plus squares and pairwise products of initial signals.
+4. Local: nearest measured initial state, predicting its mean absolute outcome; eligible with at least six distinct states.
 
-The solver uses reorthogonalized modified Gram-Schmidt and skips numerically dependent columns; it does not invert normal equations or require NumPy. Models predict a next measurement by adding the estimated change to the current value and clipping to [0, 1]. Affine fitting requires at least three distinct initial states and quadratic fitting six; the latter is excluded if a validation-fold fit saturates the number of distinct training states. These are restricted candidate families, not unrestricted equation discovery.
+The solver uses reorthogonalized modified Gram-Schmidt and skips numerically dependent columns; it does not invert normal equations or require NumPy. The three increment models predict a next measurement by adding the estimated change to the current value and clipping to [0, 1]. Affine fitting requires at least three distinct initial states and quadratic fitting six; the latter is excluded if a validation-fold fit saturates the number of distinct training states. These are restricted candidate families, not unrestricted equation discovery.
 
 Group all repeated observations at the same initial state into one validation fold. Sort distinct states and distribute them deterministically over up to five folds. Compare mean absolute prediction error on held-out groups, averaged over samples and output signals. On a numerical tie choose the simpler family. Report candidate predictions, model ranks, sample counts, distinct states, validation MAE and training MAE. A single distinct state has no cross-state validation (`None`). Validation is internal model selection, not an independent estimate of the selected model's future performance. The engine does not report statistical confidence intervals.
 
 `predict(context, action, before)` returns `None` for an unseen action; `assess(context, before)` summarizes available actions and group-dependence evidence. Predictions flag both coordinate ranges and the affine span of observed joint state differences, so training only on `x=y` cannot silently support a prediction at `x!=y`. The tests are necessary coverage checks, not proof a point lies in the convex hull or the model generalizes there. `disagreement` is the maximum difference between the chosen family's prediction and any eligible alternative.
 
-At least four samples are required for ordinary planning. If two consecutive observations of one action, within observed support, differ from its forecasts by at least 0.25 on any output, begin a new context revision. Retain the triggering action's last two observations and invalidate the previous context's other models and dependency blocks. The first surprise marks the action suspect and withholds it from ordinary planning. Other contexts are unaffected. This is a change-detection heuristic; noisy or misspecified models can trigger it, and slow or subtle changes can evade it. Original receipts and observations remain in history. A newly observed state outside prior support does not count as a regime-change surprise.
+At least four samples are required for ordinary planning. In 4.1, forecast error alone no longer triggers a revision. Two consecutive stable-baseline matched contradictions at the same initial state are required; earlier active models and dependency blocks are archived, and original receipts remain intact. This is a heuristic for observed change, not proof that a physical law changed. See the [critical observer guide](critical.md#persistent-learning-and-revision) for thresholds and limitations.
 
 `rank_trials` accepts at most 32 explicitly authorized proposals, each with `action`, measured `before`, and optional integer `cost`. It ranks affordable trials using a heuristic: unknown actions receive a fixed evidence-gap score of 2; otherwise add model disagreement, validation (or training) MAE and inverse sample count, with bonuses for unsupported states and recent surprises. Divide by one plus the fraction of the offered budget used across named resources. This is not a Bayesian information-gain estimate and does not reserve or spend resources. Execute a permitted trial only if appropriate and report its actual paired observation through `learn`.
 
@@ -65,9 +68,11 @@ The model of an experiment is conditional on the hypothesis. Posterior weights a
 
     I(H; O) = H(p(H)) - sum_o p(o) H(p(H | o))
 
-For each allowed, affordable experiment rank by `I / (1 + sum_r cost_r / initial_budget_r)`, then information gain and experiment name. Zero-cost resources with zero budget contribute no burden. Abstain if all gains are negligible or no test is affordable or allowed. A recommendation does not reserve resources. Execute experiments serially within a study; a recorded result changes its study revision, so another pending recommendation from the old revision becomes stale. The host must enforce actual costs before execution. `record_experiment` debits the declared integer costs once in the same transaction as the posterior update; the balance describes this fixed-cost experimental ledger, not an actual measurement of energy. Repeated identical event delivery is idempotent.
+By default (the 4.0-compatible objective), for each allowed, affordable experiment rank by `I / (1 + sum_r cost_r / initial_budget_r)`, then information gain and experiment name. Zero-cost resources with zero budget contribute no burden. Abstain if all gains are negligible or no test is affordable or allowed. A recommendation does not reserve resources. Execute experiments serially within a study; a recorded result changes its study revision, so another pending recommendation from the old revision becomes stale. The host must enforce actual costs before execution. `record_experiment` debits the declared integer costs once in the same transaction as the posterior update; the balance describes this fixed-cost experimental ledger, not an actual measurement of energy. Repeated identical event delivery is idempotent.
 
 If the observed outcome has zero likelihood under every remaining hypothesis, mark the study contradicted, report `posterior: None`, and stop recommending experiments. Include an explicit `other` outcome if a test may produce an unmodeled result; an undeclared outcome name is rejected. Exact zero likelihood permanently eliminates a hypothesis in the study, so use calibrated nonzero likelihoods when measurements can err. A posterior of 1 is conditional on the supplied model family, not proof of truth. Start a separately named study to revise hypotheses or likelihoods. RID cannot conjure a hypothesis the host never made representable.
+
+The optional 4.1 `objective` selects bounded terminal-value lookahead or one-shot robust detection instead. Read-only `equivalent_models` and `claim_bounds` report identification limits. See [critical observer guide](critical.md).
 
 ## Persistence and validation
 

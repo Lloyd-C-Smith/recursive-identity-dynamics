@@ -1,116 +1,110 @@
 # Recursive Identity Dynamics (RID)
 
-## 4.0 — The Scientific Self
+## 4.1 — The Critical Observer
 
-**A persistent identity should not merely remember experience. It should learn how its world works, test its own explanations, and change its mind when evidence disagrees.**
+**An observer must learn not only how its world behaves, but also what its evidence cannot establish.**
 
-RID is an embeddable Python identity and inference engine. It connects continuity, learned self-models, prediction, intervention, finite-resource planning and experimental inquiry in one persistent namespace. A host application supplies measurements, permitted interventions, operating requirements and observations. RID learns from those observations, proposes the next action or experiment, and preserves the evidence behind its recommendations across restarts.
+RID is an embeddable Python engine for persistent identity, adaptive self-models and scientific inference. It connects observation, memory, prediction, intervention and revision in a persistent feedback loop. A host supplies measured states, permitted experiments, candidate explanations and resource constraints. RID compares models, identifies ambiguity, recommends useful experiments and retains the evidence behind its recommendations.
 
-Version 4.0 introduces `agent.science`. The earlier `agent.adaptive`, `agent.self_model` and commitment APIs remain available. An existing adaptive self can carry its ID into the scientific engine without treating its old averaged effects as new causal observations.
+The scientific ambition is operational objectivity: separate what changes under observation or intervention from what remains supported across every admissible description. The implementation makes that ambition testable within explicit, bounded models. It is not a claim that consciousness creates reality, a derivation of new physical laws, or an autonomous scientist.
 
-## What changed in 4.0?
+## What's new in 4.1?
 
-| Capability | What RID now does |
+| Capability | The Critical Observer |
 | --- | --- |
-| State-dependent prediction | Fits constant-change, affine and eligible quadratic transition models to paired observations. The same action can help in one state and harm in another. |
-| Competing learned models | Compares model families with grouped validation, exposes alternatives and flags states outside observed ranges or joint linear support. |
-| Experimental inference | Maintains probabilities over host-supplied hypotheses; selects authorized, affordable experiments by expected information gain and resource burden. |
-| Evidence-driven revision | Updates hypotheses from reported outcomes, flags an incompatible hypothesis set, and invalidates stale contextual action models after repeated large forecast failures. |
-| Collective self-discovery | Records matched individual and group interventions, including dependencies invisible to single-component tests. |
-| Resource-aware agency | Searches bounded action sequences under cumulative integer budgets, prerequisites and forecast guard floors. Derives intermediate objectives; can abstain. |
-| Continuity and audit | Persists observations, forecasts, studies, experiment costs and original receipts in SQLite. Supports idempotent delivery and optimistic version checks. |
+| Nonlinear learning | Competes local response models against constant, affine and quadratic dynamics; can retain multiple stable response regimes. |
+| Critical revision | Requires controlled, repeated contradictions at a matched state before invalidating a context. Archives earlier evidence rather than treating every surprise as a changed law. |
+| Decision-directed inquiry | Values information by the decision it enables, rather than only by entropy reduction. |
+| Multistep experimentation | Searches outcome-contingent policies within a bounded horizon and cumulative resource budget. |
+| Robust inference | Optimizes a randomized one-shot violation test against the hardest supplied alternative, returning explicit lower and upper bounds. |
+| Identifiability | Groups observationally equivalent hypotheses; certifies scalar claims only across the logically compatible supplied models. |
+| Instrument uncertainty | Computes sharp change bounds for a positive affine instrument with bounded reference error and drift. |
 
-The engine never executes an external action, grants permission, or overrides a host's shutdown decision. These are operational capabilities, not a claim of subjective consciousness or a derivation of fundamental physics.
+All previous identity, commitment, adaptive and scientific APIs remain available. The host approves and executes every action and experiment. RID never grants itself permissions, overrides shutdown, or claims its supplied model family is exhaustive.
 
 ## Install
 
-Python 3.10 or later. No third-party runtime dependencies for the SDK.
+Python 3.10 or later; no third-party runtime dependencies.
 
 ```shell
 python -m pip install "git+https://github.com/Lloyd-C-Smith/recursive-identity-dynamics.git@main"
 ```
 
-## Meet the scientific self
+## Meet the critical observer
+
+Two explanations predict exactly the same routine measurement. A trusted reference can distinguish them. RID explicitly reports what is and is not identified, then recommends the informative test:
 
 ```python
 from rid_identity import Identity
 
-with Identity(":memory:", "relay") as agent:
+with Identity(":memory:", "observer") as agent:
     me = agent.science
     me.configure({"health": 0.8})
-
-    # Simulated training observations; substitute measured outcomes in practice.
-    for purity in [0.0, 0.25, 0.75, 1.0] * 4:
-        before = {"health": 0.4, "purity": purity}
-        me.learn("reservoir", "swap", before,
-                 {"health": 0.1 + 0.8 * purity, "purity": 0.3})
-        me.learn("reservoir", "idle", before,
-                 {"health": 0.45, "purity": purity})
-
-    actions = {"swap": {"cost": {"fuel": 1}}, "idle": {}}
-    for purity in (0.15, 0.9):
-        decision = me.choose("reservoir", {"health": 0.4, "purity": purity},
-                             actions, budget={"fuel": 1})
-        print(decision["action"])  # idle, then swap
-        # Execute only an approved first action. Report its actual result:
-        # me.reflect(decision["event_id"], measured_after)
+    me.define_study("world", {"A": .5, "B": .5}, {
+        "routine": {"cost": {"shots": 1}, "likelihoods": {
+            "A": {"yes": .5, "no": .5}, "B": {"yes": .5, "no": .5}}},
+        "reference": {"cost": {"shots": 1}, "likelihoods": {
+            "A": {"yes": 1, "no": 0}, "B": {"yes": 0, "no": 1}}},
+    }, {"shots": 2})
+    print(me.equivalent_models("world", ["routine"]))
+    print(me.claim_bounds("world", {"A": 0, "B": 1}))
+    choice = me.recommend_experiment("world", ["routine", "reference"],
+                                     objective="identify", horizon=2)
+    print(choice["experiment"])  # reference
+    # Simulated result; execute approved experiments in your host application.
+    me.record_experiment(choice["event_id"], "yes")
+    print(me.claim_bounds("world", {"A": 0, "B": 1}))
 ```
 
-Use a file path instead of `:memory:` for persistence. Call `configure` only if `snapshot()` returns `None`. If `agent.adaptive` is already configured in that namespace, `agent.science.configure()` adopts its ID and measured operating floors. Scientific evidence starts empty; the old adaptive model and history remain intact.
+Use a file-backed SQLite database and reuse the same identity key to resume. Configure only once, when `snapshot()` is `None`. A previously configured 4.0 scientific self retains its ID, evidence, studies and resource balances.
 
-Run the complete demonstration from a checkout:
+## Explore the API
 
-```shell
-python -m examples.scientific_self
-```
-
-It also discovers a collective dependency and chooses a measurement that distinguishes quantum-memory recovery from a reconstruction that merely looks identical.
-
-## The recursive scientific loop
-
-```text
-    observations -> competing models -> predicted consequences
-           ^                                  |
-           |                                  v
-   actual outcomes <- host-approved action / informative experiment
-```
-
-| API (`agent.science`) | Function |
+| `agent.science` | Purpose |
 | --- | --- |
-| `configure(needs=None)` | Start with measured operating floors, or adopt the existing adaptive ID and floors. |
-| `learn(context, action, before, after)` | Store paired measurements and monitor predictive failures. |
-| `predict(context, action, before)` / `assess(context, before)` | Compare fitted model families, validation error, support and alternatives. |
-| `choose(context, before, actions, budget=..., horizon=...)` | Plan an allowed sequence within a hard cumulative resource budget. |
-| `reflect(decision_id, after)` | Compare an executed first action with its original forecast. |
-| `rank_trials(context, candidates, budget=...)` | Rank proposed transition measurements by evidence gaps and model disagreement. |
-| `probe(context, parts, block, control, perturbed)` / `dependencies(context)` | Record matched collective interventions and summarize joint effects. |
-| `define_study(name, priors, experiments, budget)` | Define competing hypotheses, outcome likelihoods and a finite resource ledger. |
-| `recommend_experiment(name, allowed)` / `record_experiment(decision_id, outcome)` | Propose an informative test, then update probabilities and debit its declared cost once when a result arrives. |
-| `study(name)` / `snapshot()` / `history(...)` | Inspect persisted evidence and original decisions. |
+| `learn` / `predict` / `assess` | Learn state-conditioned transitions, compare models and monitor uncertainty. |
+| `choose` / `reflect` | Plan allowed actions under finite budgets and report actual consequences. |
+| `probe` / `dependencies` | Record matched individual and collective interventions. |
+| `define_study` | Supply competing hypotheses, likelihoods and integer resource budget. |
+| `design_experiment` / `recommend_experiment` | Compare bounded policies or record the first authorized recommendation. Objectives: identify, utility, information; recorded one-shot detect is also available. |
+| `robust_design` | Find a one-shot worst-case detection mixture and an optimality certificate. |
+| `equivalent_models` / `claim_bounds` | Expose identical likelihoods and bounds across compatible models. |
+| `record_experiment` | Update the study from a reported result, debit its cost exactly once. |
+| `snapshot` / `history` / `study` | Inspect the current model and original event receipts. |
 
-[Scientific engine guide, mathematics and limits](docs/science.md) · [Runnable example](examples/scientific_self.py)
+`rid_identity.calibration.change_bounds` separately computes normalized-reading change intervals under explicit reference uncertainty. `recommend_experiment(name, allowed)` without a new objective retains the 4.0 information-gain heuristic. Planning is advisory, conditional on the supplied measurements and likelihoods. A resource ledger does not reserve or execute real-world actions.
+
+[Critical observer guide](docs/critical.md) · [Scientific self API](docs/science.md) · [Runnable critical observer](examples/critical_observer.py)
 
 ## Research meets engineering
 
-The finite-resource quantum-memory study exposed a limitation in RID 3.0: learning average effects missed how ancilla purity changed the value of a repair. A replay fixture contains four distinct training states (each repeated four times) and 99 held-out simulated states from that study. RID 4.0 independently selects an affine model and correctly ranks repair versus idle on all 99 states, matching the ordinary linear-regression control. RID 3.0's earlier pooled and manually binned models scored 65/99 and 83/99. These are predictions ranked against the recorded idle outcome, not quantum-hardware results or proof that the new planner is optimal. See `tests/test_science.py` and `tests/fixtures/quantum_reservoir.json`.
+The research programme has repeatedly exposed concrete failures in earlier versions. These are now regression cases rather than speculative features:
 
-The broader research question is whether persistent organisation can learn the relationships that sustain it, distinguish explanations through intervention, and use that knowledge within physical resource constraints. The original symbolic and predictive-control research code remains in the repository. RID does not yet discover arbitrary laws, generate new hypothesis families without a host-defined search space, infer intrinsic values, or establish subjective experience.
+| Simulated benchmark | Earlier RID | RID 4.1 |
+| --- | --- | --- |
+| Bistable chemical model, 576 held-out states, four training orders | 271–526 correct; 1–4 false context resets | 553 correct in each order; zero false resets |
+| Calibration vs irrelevant historical tag | 91.4% expected survival | 94.7% expected survival using task utility |
+| Nested observer, 2-unit budget | 36.50% identification | 47.54%, matching bounded optimal policy |
+| Nested observer, 6-unit budget | 71.41% identification | 72.63%, matching bounded optimal policy |
+| Hidden oscillation, eight possible frequencies | Information objective can select a blind test | 56.25% worst-case detection with appropriate timing candidates; matching numerical bounds |
+| Drifting references | No explicit calibrated change interval | 4% normalized decline can remain ambiguous; stable references certify direction |
 
-## Compatibility
+The nonlinear model ties nearest-neighbour classification and trails the task-specific logistic classifier. The earlier 99-state quantum-reservoir benchmark remains covered. These are controlled mathematical cases, not general superiority over established scientific methods. The new decision planner assumes fixed, conditionally independent likelihoods; robust optimization is one-shot; calibration bounds require stated instrument assumptions. Model generation, latent-state discovery and broader validation remain open research problems.
 
-- [RID 3.0 adaptive self](docs/adaptive.md): contextual average-effect learning, reciprocal dependency evidence and bounded goal formation.
-- [Legacy self example](examples/meet_rid.py): name, purpose, priorities and identity continuity.
-- [Standing commitments](docs/commitments.md): versioned commitments and their evidence.
-- [Research foundations](docs/research.md): the symbolic self attractor and earlier research implementations.
+## Compatibility and development
 
-The scientific tables are created lazily in the same database. Older readers cannot use the new API, but the existing tables and records are not rewritten. Back up databases before upgrading. A copied database is a copied record of identity, not a proof of unique physical continuity.
+- [RID 3.0 adaptive self](docs/adaptive.md)
+- [Legacy self example](examples/meet_rid.py)
+- [Standing commitments](docs/commitments.md)
+- [Original symbolic and control research](docs/research.md)
 
-## Develop and test
+No destructive database migration is required. Back up existing databases before upgrades. New forecasts may differ from 4.0 because the inference algorithm changed; original decision receipts remain unchanged. Legacy APIs and the original research code are preserved.
 
 ```shell
-python -m pip install -r requirements.txt
+python -m pip install . -r requirements.txt
 python -m unittest discover -v
-python -m unittest tests.test_science -v
+python -m examples.critical_observer
+python -m examples.scientific_self
 ```
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE) · [Original software citation on Zenodo](https://doi.org/10.5281/zenodo.21131741)

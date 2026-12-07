@@ -17,6 +17,13 @@ def _features(values, names, family):
 
 
 def _fit(samples, names, family):
+    if family == "local":
+        groups = {}
+        for sample in samples:
+            groups.setdefault(tuple(sample["before"][k] for k in names), []).append(sample)
+        points = [{"x": list(x), "after": {k: fsum(s["after"][k] for s in group) / len(group)
+                                             for k in names}} for x, group in sorted(groups.items())]
+        return {"family": family, "points": points, "rank": len(points)}
     # Reorthogonalized modified Gram-Schmidt, skipping linearly dependent
     # columns instead of inverting singular normal equations.
     design = [_features(s["before"], names, family) for s in samples]
@@ -47,6 +54,12 @@ def _fit(samples, names, family):
 
 
 def evaluate(model, before, names):
+    if model["family"] == "local":
+        x = [before[k] for k in names]
+        # A nearest-state regressor can retain sharply separated response regimes.
+        # It predicts absolute outcomes, not increments across a discontinuity.
+        nearest = min(model["points"], key=lambda p: (fsum((a-b)**2 for a,b in zip(x, p["x"])), p["x"]))
+        return nearest["after"].copy()
     x = _features(before, names, model["family"])
     return {k: min(1.0, max(0.0, before[k] + fsum(
         x[j] * w for j, w in zip(model["columns"], model["weights"][k])))) for k in names}
@@ -70,7 +83,7 @@ def fit(samples, names):
     # state there is no evidence about generalization; report that explicitly.
     folds = [keys[i::min(n, 5)] for i in range(min(n, 5))] if n > 1 else []
     candidates = []
-    for family, minimum in (("constant", 1), ("affine", 3), ("quadratic", 6)):
+    for family, minimum in (("constant", 1), ("affine", 3), ("quadratic", 6), ("local", 6)):
         if n < minimum:
             continue
         errors = []
@@ -94,7 +107,7 @@ def fit(samples, names):
         candidates.append(model)
     # A tie goes to the simpler family. Do not reward tiny floating-point noise.
     best = min(candidates, key=lambda m: (round(m["validation_mae"] or 0.0, 10),
-                                          ("constant", "affine", "quadratic").index(m["family"])))
+                                          ("constant", "affine", "quadratic", "local").index(m["family"])))
     # Range checks alone miss unobserved joint directions (e.g. training x=y
     # but prediction x!=y). Keep an orthonormal basis of observed state differences.
     anchor = list(keys[0])

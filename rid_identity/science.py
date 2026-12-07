@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from . import _predictive as predictive
 from . import _hypotheses as hypotheses
+from . import _design as design
 from .adaptive import _signals, _unit
 from ._types import EventConflictError, InvalidTransitionError, VersionConflictError
 from ._validation import _number
@@ -77,25 +78,42 @@ def _learn(state, cmd):
     samples = old["samples"][:]
     error = None
     streak = 0
+    pending = old.get("pending")
+    sample = {"before": before, "after": after}
+    # Model misspecification and interpolation errors are not evidence of drift.
+    # Compare exact matched initial states against stable replicate observations.
+    reference = samples[:-1] if pending and samples and samples[-1] == pending else samples
+    matched = [s["after"] for s in reference if s["before"] == before]
     if samples:
         p = predictive.prediction(predictive.fit(samples, ctx["signals"]), before, ctx["signals"])
         error = max(abs(p["prediction"][k] - after[k]) for k in after)
-        # Do not interpret a previously unseen state as proof that the law changed.
-        if len(samples) >= 4 and not p["outside_support"] and error >= 0.25:
-            streak = old["streak"] + 1
-    samples.append({"before": before, "after": after})
+    matched_error = None
+    if len(matched) >= 3:
+        mean = {k: fsum(m[k] for m in matched) / len(matched) for k in after}
+        spread = max(abs(m[k] - mean[k]) for m in matched for k in after)
+        matched_error = max(abs(mean[k] - after[k]) for k in after)
+        if spread <= 0.10 and matched_error >= 0.25:
+            streak = 1
+            if pending and pending["before"] == before and max(
+                    abs(pending["after"][k] - after[k]) for k in after) <= 0.10:
+                streak = 2
+    samples.append(sample)
     changed = streak >= 2
     if changed:
-        # Invalidate this context, including its dependency evidence. Preserve
-        # the original observations and predictions in immutable event receipts.
+        # Earlier evidence remains in immutable event receipts; archive the
+        # previous active model and dependency blocks before starting a revision.
+        ctx.setdefault("retired", []).append({"revision": ctx["revision"],
+            "actions": ctx["actions"], "blocks": ctx["blocks"]})
         ctx["revision"] += 1
         ctx["actions"] = {}
         ctx["blocks"] = {}
         samples, streak = samples[-2:], 0
     ctx["actions"][name] = {"samples": samples[-predictive.WINDOW:], "streak": streak,
+                            "pending": sample if streak else None,
                             "total": old["total"] + 1, "last_error": error}
     return {"context": cmd["context"], "action": name, "revision": ctx["revision"],
             "changed": changed, "suspect": bool(streak), "forecast_error": error,
+            "matched_error": matched_error, "matched_replicates": len(matched),
             "samples": len(ctx["actions"][name]["samples"])}
 
 
@@ -363,10 +381,61 @@ class Scientist:
             raise ValueError("unknown experiment in the explicit allowlist")
         return hypotheses.scores(study, allowed)
 
-    def recommend_experiment(self, name, allowed, *, event_id=None, expected_version=None):
-        """Select an authorized, affordable test with positive expected information gain."""
-        return self._apply({"op": "recommend_experiment", "name": _key(name),
-                            "allowed": _names(allowed, 32, empty=True)}, event_id, expected_version)
+    def equivalent_models(self, name, allowed):
+        """Group compatible models with identical likelihoods on supplied tests."""
+        study = self._study(self._state(), _key(name))
+        return design.compatible(study, _names(allowed, 32, empty=True))
+
+    def claim_bounds(self, name, values):
+        """Bound a normalized claim across all logically compatible supplied models."""
+        return design.claims(self._study(self._state(), _key(name)), values)
+
+    def design_experiment(self, name, allowed, *, objective="identify", horizon=1, utilities=None):
+        """Read-only, outcome-contingent lookahead under the study's remaining budget."""
+        study = self._study(self._state(), _key(name))
+        return design.plan(study, _names(allowed, 32, empty=True), objective=objective,
+                           horizon=horizon, utilities=utilities)
+
+    def robust_design(self, name, allowed, nulls, *, iterations=4096):
+        """Read-only one-shot worst-case detection mixture with primal/dual bounds."""
+        study = self._study(self._state(), _key(name))
+        return design.robust_detection(study, _names(allowed, 32, empty=True),
+                                       _names(nulls, 16), iterations=iterations)
+
+    def recommend_experiment(self, name, allowed, *, objective=None, horizon=1, utilities=None,
+                             nulls=None, draw=None, event_id=None, expected_version=None):
+        """Record a permitted first experiment, with optional decision-aware lookahead.
+
+        Omitting the objective retains 4.0's information-per-burden selection.
+        Detection accepts a host-supplied uniform draw in [0,1) and one shot.
+        Recording the actual outcome debits resources via record_experiment().
+        """
+        cmd = {"op": "recommend_experiment", "name": _key(name),
+               "allowed": _names(allowed, 32, empty=True)}
+        if objective is None:
+            if horizon != 1 or utilities is not None or nulls is not None or draw is not None:
+                raise ValueError("select an explicit objective for the new design options")
+        else:
+            if objective not in ("information", "identify", "utility", "detect"):
+                raise ValueError("unknown experiment objective")
+            cmd.update(objective=objective, horizon=_number("horizon", horizon, 1, 8))
+            if objective == "detect":
+                if horizon != 1 or utilities is not None or draw is None:
+                    raise ValueError("detection requires a one-shot design and a host uniform draw")
+                cmd["nulls"] = _names(nulls, 16)
+                cmd["draw"] = _unit(draw)
+                if cmd["draw"] >= 1:
+                    raise ValueError("draw must lie in [0,1)")
+            else:
+                if nulls is not None or draw is not None:
+                    raise ValueError("nulls and draw require detection objective")
+                if objective == "utility":
+                    # Validate shape before JSON encoding; model membership is checked atomically.
+                    cmd["utilities"] = {k: {m: _unit(v) for m,v in hypotheses.bounded_mapping(row, "utility row", 16).items()}
+                                        for k,row in hypotheses.bounded_mapping(utilities, "terminal decisions", 32).items()}
+                elif utilities is not None:
+                    raise ValueError("utilities require the utility objective")
+        return self._apply(cmd, event_id, expected_version)
 
     def record_experiment(self, decision_id, outcome, *, event_id=None, expected_version=None):
         """Record one result and charge its declared integer cost exactly once."""
@@ -457,11 +526,30 @@ class Scientist:
                 result = {"name": cmd["name"], "posterior": hypotheses.posterior(cmd["study"]), "remaining": cmd["study"]["remaining"]}
             elif op == "recommend_experiment":
                 study = self._study(state, cmd["name"])
-                scores = self._rank(study, cmd["allowed"])
-                best = scores[0] if scores and scores[0]["information_bits"] > 1e-12 else None
-                result = {"name": cmd["name"], "experiment": best["experiment"] if best else None,
-                          "ranking": scores, "revision": study["revision"], "remaining": study["remaining"],
-                          "reason": "expected information gain" if best else "no informative affordable authorized experiment"}
+                objective = cmd.get("objective")
+                if objective is None:
+                    scores = self._rank(study, cmd["allowed"])
+                    best = scores[0] if scores and scores[0]["information_bits"] > 1e-12 else None
+                    result = {"experiment": best["experiment"] if best else None, "ranking": scores,
+                              "reason": "expected information gain" if best else "no informative affordable authorized experiment"}
+                elif objective == "detect":
+                    result = design.robust_detection(study, cmd["allowed"], cmd["nulls"])
+                    selected = None
+                    if result["lower_bound"] is not None and result["lower_bound"] > 1e-12:
+                        cumulative = 0.0
+                        for name, probability in sorted(result["mixture"].items()):
+                            selected = name
+                            cumulative += probability
+                            if cmd["draw"] < cumulative:
+                                break
+                    result.update(experiment=selected, objective=objective,
+                                  reason="worst-case zero-false-positive detection" if selected else "no positive guaranteed detection")
+                else:
+                    result = design.plan(study, cmd["allowed"], objective=objective,
+                                         horizon=cmd["horizon"], utilities=cmd.get("utilities"))
+                    result.update(objective=objective, horizon=cmd["horizon"],
+                                  reason="bounded expected terminal value" if result["experiment"] else "no improvement over stopping")
+                result.update(name=cmd["name"], revision=study["revision"], remaining=study["remaining"])
             elif op == "record_experiment":
                 decision_id = cmd["decision_id"]
                 choice = self._decision(decision_id, "recommend_experiment")
