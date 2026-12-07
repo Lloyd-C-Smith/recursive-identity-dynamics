@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "recursive-identity-dynamics"
-version = "3.0.0"
-description = "Persistent adaptive self-models, contextual learning and commitments for Python agents"
+version = "4.0.0"
+description = "Persistent scientific self-models, state-dependent inference and resource-aware planning"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

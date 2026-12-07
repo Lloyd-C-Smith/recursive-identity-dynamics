@@ -12,6 +12,7 @@ from ._types import Change, Commitment, Explanation, UnknownCommitmentError
 from ._validation import _number, _text
 from .selfhood import SelfModel
 from .adaptive import AdaptiveSelf
+from .science import Scientist
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +42,7 @@ class Identity:
         self._store = Store(path, self._identity_id)
         self._self_model = SelfModel(self._store)
         self._adaptive: AdaptiveSelf | None = None
+        self._science: Scientist | None = None
 
     @property
     def self_model(self) -> SelfModel:
@@ -53,6 +55,13 @@ class Identity:
         if self._adaptive is None:
             self._adaptive = AdaptiveSelf(self._store)
         return self._adaptive
+
+    @property
+    def science(self) -> Scientist:
+        """State-conditioned models, experiments, collective evidence and resource planning."""
+        if self._science is None:
+            self._science = Scientist(self._store)
+        return self._science
 
     @property
     def identity_id(self) -> str:
