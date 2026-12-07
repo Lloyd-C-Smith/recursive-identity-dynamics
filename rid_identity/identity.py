@@ -11,6 +11,7 @@ from ._store import Store
 from ._types import Change, Commitment, Explanation, UnknownCommitmentError
 from ._validation import _number, _text
 from .selfhood import SelfModel
+from .adaptive import AdaptiveSelf
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,11 +40,19 @@ class Identity:
             raise ValueError("path must identify a database file or :memory:")
         self._store = Store(path, self._identity_id)
         self._self_model = SelfModel(self._store)
+        self._adaptive: AdaptiveSelf | None = None
 
     @property
     def self_model(self) -> SelfModel:
         """The same self across sessions using this path and identity ID."""
         return self._self_model
+
+    @property
+    def adaptive(self) -> AdaptiveSelf:
+        """Contextual, evidence-based self-model; created only when requested."""
+        if self._adaptive is None:
+            self._adaptive = AdaptiveSelf(self._store)
+        return self._adaptive
 
     @property
     def identity_id(self) -> str:

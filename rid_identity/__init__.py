@@ -5,10 +5,11 @@ from ._types import (
     IdentityError, InvalidTransitionError, UnknownCommitmentError, VersionConflictError,
 )
 from .identity import Identity, Snapshot
+from .adaptive import AdaptiveSelf
 from .selfhood import Decision, Experience, Reflection, SelfEvent, SelfModel, SelfProfile
 
 __all__ = [
-    "Change", "Commitment", "CommitmentExistsError", "Decision", "EventConflictError", "Evidence",
+    "AdaptiveSelf", "Change", "Commitment", "CommitmentExistsError", "Decision", "EventConflictError", "Evidence",
     "Experience", "Explanation", "Identity", "IdentityError", "InvalidTransitionError",
     "Reflection", "SelfEvent", "SelfModel", "SelfProfile", "Snapshot", "UnknownCommitmentError",
     "VersionConflictError",

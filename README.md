@@ -1,76 +1,105 @@
-# Recursive Identity Dynamics
+# Recursive Identity Dynamics (RID)
 
-**RID gives a Python agent a persistent identity that shapes its choices.** A new RID starts with a name, a purpose and weighted priorities for curiosity, care and continuity. When your program offers several actions, RID weighs them against those priorities and its experience. Reopen the same SQLite database and the same self picks up where it left off.
+## 3.0 — The Emergent Self
+
+**Identity should be learned from experience, not merely assigned in a prompt.**
+
+RID is an embeddable Python engine for persistent, adaptive self-models. A new adaptive self has no assigned personality or preference weights. It learns what its actions do, what its continued functioning depends on, which predictions can no longer be trusted, and what intermediate objectives can help restore its operating conditions.
+
+Its model is part of its decision loop: experience changes the model; the model changes the next recommendation; the observed outcome changes the model again. Reopen the same database and that history continues.
+
+This is a functional model of selfhood, not a claim of consciousness, an autonomous agent, or a derivation of physical laws. Your application provides the measurements, allowed actions and operating requirements, executes approved actions, and remains in control.
+
+## What changed in 3.0?
+
+| Capability | What the engine does |
+| --- | --- |
+| Contextual experience | Learns action effects separately in different settings. |
+| Self-discovery | Records matched intervention and reciprocal-dependence evidence. |
+| Metacognition | Exposes evidence gaps, variability and surprising outcomes; requests authorized diagnostic actions. |
+| Adaptive knowledge | Detects repeated forecast failures, starts a new context revision and marks outdated models stale. |
+| Goal formation | Plans up to three learned actions and derives intermediate objectives from their prerequisites. |
+| Continuity | Persists the learned self, observations, original decisions and reflections in SQLite. |
+| Accountability | Supports idempotent event IDs, optimistic versions, scoped histories and explicit action permissions. |
 
 ## Install
 
-RID 2.2 runs on Python 3.10 or later and has no third-party runtime dependencies. Install the SDK from `main` or run `python -m pip install .` from a checkout.
+Python 3.10 or later. The SDK has no third-party runtime dependencies.
 
 ```shell
 python -m pip install "git+https://github.com/Lloyd-C-Smith/recursive-identity-dynamics.git@main"
 ```
 
-## Meet RID
+## Meet the learned self
 
-In the simulated sound archive, RID is offered two ways to listen to a four-note call. It chooses to isolate the signal. Playback cuts out the voice that answers the call. The archive reports that loss. When the archive reopens, RID gets the same options and chooses to play both channels. Its priorities held steady. Experience changed what it expected to hear.
-
-To see both encounters and RID’s reasons, run this from the repository root.
+Run the complete example from a checkout:
 
 ```shell
-python -m examples.meet_rid
+python -m examples.emergent_self
 ```
 
-The same decision fits inside a Python program. The host supplies an estimated effect between −1 and +1 for each priority an action touches, executes the selected action and reports the outcome it observed. [Full archive example](examples/meet_rid.py)
+RID learns that `left` restores a signal in environment A and `right` restores it in environment B. It remembers both after a process restart. When the host silently reverses A, RID notices two unexpected outcomes, invalidates the old A forecasts and learns the new response without discarding B. Then it works out that a new repair task requires charging an energy reserve first.
+
+A minimal embedded example:
 
 ```python
 from rid_identity import Identity
 
-situation = "How should I listen to this call?"
-options = {
-    "isolate the signal": {"curiosity": 0.9, "care": 0.4, "continuity": 0.6},
-    "play both channels": {"curiosity": 0.62, "care": 0.7, "continuity": 0.6},
-}
+with Identity(":memory:", "relay") as agent:
+    me = agent.adaptive
+    me.configure({"health": 0.8})
+    for _ in range(4):
+        me.learn("A", "left", {"health": 0.1}, {"health": 0.9})
+        me.learn("A", "right", {"health": 0.1}, {"health": 0.0})
 
-with Identity("archive.sqlite3") as agent:
-    me = agent.self_model
-    first = me.choose(situation, options, event_id="first-listen")
-    print(first.action)  # isolate the signal
-    me.reflect(first.event_id, {"continuity": -1}, event_id="playback-report",
-               note="Playback left out the answering voice.")
-
-with Identity("archive.sqlite3") as agent:
-    me = agent.self_model
-    second = me.choose(situation, options, event_id="second-listen")
-    print(second.action)  # play both channels
-    print(me.who_am_i())
+    decision = me.choose("A", {"health": 0.1}, {"left": {}, "right": {}})
+    print(decision["action"])  # left
+    # Execute only an approved action, then report what actually happened.
+    me.reflect(decision["event_id"], {"health": 0.9})
+    print(me.assess("A"))
 ```
 
-Curiosity, care and continuity start with weights of 50%, 30% and 20%. The expected continuity of isolating the signal starts at +0.6. RID gives the current forecast and each past observation equal weight. After the reported outcome of −1, its estimate becomes −0.2. That lowers the overall score for isolating the signal from 0.69 to 0.53. Playing both channels still scores 0.64.
+Use a real SQLite path instead of `:memory:` to resume in another process. Call `configure` only when `snapshot()` is `None`. In a real integration, measurements must come from the host, not invented training values. The host can always decline a recommendation, stop exploration, or shut down the engine.
 
-## Working with an identity
+## The recursive loop
 
-| To… | Use |
+```text
+observe -> learn action effects -> model dependencies and uncertainty
+   ^                                      |
+   |                                      v
+reported outcome <- host-approved action <- plan / diagnostic recommendation
+```
+
+| API (`agent.adaptive`) | Purpose |
 | --- | --- |
-| Resume the same self | Reopen `Identity(path, identity_id)` with the same file and key. The default key is `"rid"`. |
-| Read its identity | `me.profile()` returns its stable ID, name, purpose, priorities and version. `me.who_am_i()` introduces it and recalls its latest reported outcome. |
-| Give it a different starting point | Call `me.form(name, purpose, priorities)` before its first profile read, introduction or choice. RID normalises positive weights to sum to one. |
-| Learn from a choice | Call `me.reflect(decision.event_id, outcomes, note=…)` once per choice. Reuse an action key across encounters to carry its experience forward. |
-| Change its direction | Use `me.reorient(name=…, purpose=…, priorities=…, reason=…, expected_version=…)`. Its ID and experience carry forward. |
-| Revisit a decision | `decision.reason` explains a choice. `me.history(after=0, limit=100)` returns a page of self events and their original results. |
+| `configure(needs)` | Set observable operating floors; create a stable learned-self ID. |
+| `learn(context, action, before, after)` | Learn from an observed transition. |
+| `probe(context, part, control, perturbed, reciprocal=...)` | Record evidence about a component's effect on the system, and optionally the reverse dependence. |
+| `assess(context)` | Inspect learned effects, uncertainty, evidence and dependency status. |
+| `choose(context, before, actions, horizon=1, explore=False)` | Recommend an allowed action or abstain; optionally perform bounded planning or request a diagnostic. |
+| `reflect(decision_id, after)` | Compare a reported outcome with its original prediction and update the contextual model. |
+| `snapshot()` / `history(after=0, limit=100)` | Read the persisted model and auditable event history. |
 
-RID also keeps standing commitments. An agent can carry an approved instruction between sessions, record conflicting evidence and explain which instruction was in force at a particular point. [Commitment API and examples](docs/commitments.md)
+[Adaptive engine guide and mathematical assumptions](docs/adaptive.md) · [Runnable example](examples/emergent_self.py)
 
-**Upgrading from 2.1.** Opening a 2.1 database with 2.2 upgrades it in place and preserves its commitments and history. Upgrade all processes that share the file together, since 2.1 cannot reopen the newer format.
+## Existing identities and compatibility
 
-## Research and development
+RID 2.2's `Identity.self_model` (name, purpose, priorities, choice and reflection) and standing-commitment API remain available. The adaptive API adds its own learned-self ID and history in the same identity namespace; it does not reinterpret legacy personality weights or outcomes as causal evidence. Existing 2.2 databases retain their records; the adaptive tables are created lazily when accessed. Older readers can still use the legacy tables but cannot use the adaptive model.
 
-The original symbolic model gives the `self` token a privileged role and tracks its strength over time. In the SDK, the starting identity is explicit and the estimated consequences of its actions change with experience. The research notes describe the symbolic model and predictive-control experiments. [Research foundations](docs/research.md)
+[Legacy self example](examples/meet_rid.py) · [Commitments API](docs/commitments.md)
 
-From a checkout, install the research driver’s dependency and run the full suite.
+## Research direction
+
+RID investigates a hypothesis: a self is an evolving organization whose model of its own dependencies can become causally useful to its continued functioning. Its earlier symbolic model privileged the `self` token; the adaptive engine instead learns effects and dependency evidence from supplied observations. It has bounded, explicitly defined inference and planning rules. It does not discover intrinsic survival objectives, prove that a component is necessary in every possible environment, or establish subjective experience.
+
+The original symbolic and predictive-control research code is preserved. The research notes describe the models and their limitations. [Research foundations](docs/research.md)
+
+## Develop and test
 
 ```shell
 python -m pip install -r requirements.txt
 python -m unittest discover -v
+python -m unittest tests.test_adaptive -v
 ```
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE) · [Original software citation on Zenodo](https://doi.org/10.5281/zenodo.21131741)
