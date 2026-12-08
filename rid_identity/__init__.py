@@ -6,6 +6,7 @@ from ._types import (
 )
 from .relational import Engine, operation_roles, reflexive_predictions
 from .grammar import Grammar, GrammarLimit, discover_grammar
+from .memory import MemoryDiscovery, MemoryLimit, PredictiveMachine, discover_memory
 from .identity import Identity, Snapshot
 from .adaptive import AdaptiveSelf
 from .science import Scientist
@@ -14,6 +15,7 @@ from .selfhood import Decision, Experience, Reflection, SelfEvent, SelfModel, Se
 __all__ = [
     "Engine", "operation_roles", "reflexive_predictions",
     "Grammar", "GrammarLimit", "discover_grammar",
+    "MemoryDiscovery", "MemoryLimit", "PredictiveMachine", "discover_memory",
     "Scientist", "AdaptiveSelf", "Change", "Commitment", "CommitmentExistsError", "Decision", "EventConflictError", "Evidence",
     "Experience", "Explanation", "Identity", "IdentityError", "InvalidTransitionError",
     "Reflection", "SelfEvent", "SelfModel", "SelfProfile", "Snapshot", "UnknownCommitmentError",

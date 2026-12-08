@@ -37,6 +37,8 @@ jobs:
         run: python -m examples.relational_lab
       - name: Grammar discovery example
         run: python -m examples.grammar_lab
+      - name: Predictive state discovery example
+        run: python -m examples.memory_lab
       - name: Scientific self example
         run: python -m examples.scientific_self
       - name: Critical observer example
