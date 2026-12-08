@@ -247,7 +247,7 @@ class StorageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "id.sqlite"
             with Identity(path) as a:
-                p = a.self_model.profile()
+                p = a.self_model.form("Legacy", "Configured test profile.", {"care": 1})
                 a.commit("brief", "approved", source="owner", reason="approval")
             with Identity(path) as a:
                 a.adaptive.configure({"health": .8})

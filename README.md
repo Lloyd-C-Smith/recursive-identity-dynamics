@@ -1,117 +1,105 @@
-# Recursive Identity Dynamics (RID)
+# RID — Recursive Identity Dynamics
 
-**A computational engine for persistent identity, adaptive self-modelling and scientific inference.**
+**A substrate-neutral experimental engine for relational structure, interpretation and reflexive inference.**
 
-RID is an embeddable Python library that enables applications to maintain persistent internal identities, learn from observations, evaluate competing explanations, revise internal models and plan interventions under uncertainty and finite resources.
+RID 5.0 starts with evidence, not a self. It provides tools for investigating how distinctions acquire structural roles, how competing interpretations can be tested, and what changes when a prediction participates in the process it describes.
 
-Lightweight. Persistent. Zero third-party runtime dependencies.
+It is an embeddable Python library, not an autonomous agent or a claim to have solved consciousness.
 
-## Capabilities
+## Design
 
-| Interface | Purpose |
-| --- | --- |
-| `Identity` | Persistent identity namespaces, standing commitments, evidence, explanations and event history. |
-| `Identity.self_model` | Self-profiles, goal-weighted decisions and outcome-driven revision. |
-| `Identity.adaptive` | Context-sensitive learning, causal dependencies and bounded action planning. |
-| `Identity.science` | State-conditioned prediction, controlled model revision, experimental design, robust inference and identifiability. |
-| `rid_identity.calibration` | Change bounds under explicit reference and instrument uncertainty. |
-| `rid_identity.viability` | Survival-relevant state abstraction, budgeted planning and independent holdout audits. |
+- **No predefined persona.** Opening the new engine creates no name, purpose, preferences, self-token or survival objective.
+- **Relational structure.** Discover structural roles and symmetries in finite symbolic operations.
+- **Evidence before interpretation.** Retain competing models until measurements distinguish them; report missing evidence and inconsistent observations.
+- **Reciprocal organisation.** Use matched interventions to investigate candidate causal groups without equating them with individuals.
+- **Reflexive inference.** Determine whether deterministic predictions admit no fixed point, one fixed point or multiple consistent possibilities.
 
-RID stores identities, decisions and evidence in SQLite. Applications can use an in-memory database for temporary sessions or a file-backed database for continuity across restarts.
+The engine deliberately allows the answer to remain unknown. A storage namespace is not an individual; a fixed point is not a self; a causal cycle is not consciousness.
 
-## Installation
+## Install
 
-Python 3.10 or later. The current engine is version **4.2.0**.
+Python 3.10 or later. No third-party runtime dependencies.
 
-```shell
+```sh
 python -m pip install "git+https://github.com/Lloyd-C-Smith/recursive-identity-dynamics.git@main"
 ```
 
-The installed distribution contains the `rid_identity` package.
-
 ## Quickstart
 
-An observer has two candidate explanations that predict identical routine measurements. A reference experiment can distinguish them. RID exposes this ambiguity and recommends the informative test within the available budget.
-
 ```python
-from rid_identity import Identity
+from rid_identity import Engine, operation_roles, reflexive_predictions
 
-with Identity(":memory:", "observer") as agent:
-    me = agent.science
-    me.configure({"health": 0.8})
+with Engine(":memory:") as engine:
+    models = {
+        "preserving": {"ordinary": "a", "diagnose": "a"},
+        "reversing": {"ordinary": "a", "diagnose": "b"},
+    }
 
-    me.define_study("world", {"A": .5, "B": .5}, {
-        "routine": {"cost": {"shots": 1}, "likelihoods": {
-            "A": {"yes": .5, "no": .5},
-            "B": {"yes": .5, "no": .5},
-        }},
-        "reference": {"cost": {"shots": 1}, "likelihoods": {
-            "A": {"yes": 1, "no": 0},
-            "B": {"yes": 0, "no": 1},
-        }},
-    }, {"shots": 2})
+    engine.observe("ordinary", "a")
+    report = engine.audit(models)
+    print(report["compatible"])   # both interpretations
+    print(report["diagnostics"])  # ['diagnose']
 
-    print(me.equivalent_models("world", ["routine"]))
-    print(me.claim_bounds("world", {"A": 0, "B": 1}))
+    # The host supplies an independently obtained observation.
+    engine.observe("diagnose", "b")
+    print(engine.audit(models)["compatible"])  # ['reversing']
 
-    choice = me.recommend_experiment(
-        "world", ["routine", "reference"],
-        objective="identify", horizon=2,
-    )
-    print(choice["experiment"])  # reference
+    print(engine.causal_report("lab")["identity"])  # not_determined
 
-    # Simulated observation. In production, report the actual result
-    # of a host-approved experiment.
-    me.record_experiment(choice["event_id"], "yes")
-    print(me.claim_bounds("world", {"A": 0, "B": 1}))
+print(reflexive_predictions({"a": "b", "b": "a"}))
+# {'fixed_points': [], 'status': 'impossible'}
 ```
 
-Use a file-backed database and reuse the identity key to resume a session. Configure the scientific self only when `snapshot()` is `None`. Back up persistent databases before upgrading.
+Use a file path rather than `":memory:"` to retain observations across sessions. Event IDs allow exact retries and reject conflicting evidence. Contradictory observations with distinct event IDs remain in the ledger.
 
-## Scientific inference API
+To explore a complete four-symbol operation with no privileged label:
 
-| Method | Purpose |
+```python
+labels = "abcd"
+operation = {
+    a: {b: labels[i ^ j] for j, b in enumerate(labels)}
+    for i, a in enumerate(labels)
+}
+print(operation_roles(operation))
+# Identity element: a; other three symbols are structurally interchangeable.
+```
+
+The operation is supplied by the host. The structural role is computed, not assigned by the engine.
+
+## Engine interfaces
+
+| API | Purpose |
 | --- | --- |
-| `learn` / `predict` / `assess` | Learn transitions, compare response models and monitor uncertainty. |
-| `choose` / `reflect` | Plan allowed actions and record actual consequences. |
-| `probe` / `dependencies` | Record matched individual and collective interventions. |
-| `define_study` | Supply hypotheses, likelihoods, candidate experiments and budgets. |
-| `design_experiment` / `recommend_experiment` | Compare bounded policies and recommend experiments using information, identification or utility objectives; recorded one-shot detection is also supported. |
-| `robust_design` | Compute a one-shot worst-case detection mixture with numerical bounds. |
-| `equivalent_models` / `claim_bounds` | Expose observational equivalence and the limits of identification. |
-| `record_experiment` | Update a study from a reported observation and debit declared cost once. |
-| `snapshot` / `history` / `study` | Inspect state, evidence and original event receipts. |
+| `Engine.observe` / `history` | Persistent evidence and provenance |
+| `Engine.audit` | Eliminate inconsistent deterministic hypotheses, preserve ambiguity, recommend discriminating queries |
+| `Engine.probe` / `causal_report` | Record matched interventions, expose coverage and candidate reciprocal groups |
+| `operation_roles` | Exact automorphism orbits, associativity and identity elements for operations of up to seven symbols |
+| `reflexive_predictions` | Classify consistent public point predictions in a supplied finite response map |
 
-For survival abstraction, `fit_self_model`, `survival_plan` and `audit_self_model` operate on finite controlled transition counts, explicit failure states and fixed action costs. See the [viability guide](docs/viability.md) for the assumptions and guarantees.
+The [relational engine guide](docs/relational.md) specifies the inputs, guarantees and limitations.
 
-## Integration contract
+## Existing scientific and adaptive tools
 
-The host supplies measurements, candidate models, permitted actions, failure criteria and budgets. RID recommends actions; the host approves and executes them and reports observed outcomes. A resource ledger neither reserves nor spends real-world resources.
+The previous engine remains available for applications requiring persistent commitments, quantitative prediction, calibrated inference, bounded experimental design or viability planning. These are optional tools, not assumptions of the new entry point.
 
-Inference and planning are conditional on the supplied model classes and evidence. Statistical guarantees require their stated sampling and modelling assumptions. RID does not infer arbitrary hidden mechanisms or guarantee that a candidate hypothesis family is exhaustive.
+- [Commitment storage](docs/commitments.md)
+- [Adaptive modelling](docs/adaptive.md)
+- [Scientific inference](docs/science.md)
+- [Robust experimental design and calibration](docs/critical.md)
+- [Viability modelling](docs/viability.md)
 
-## Documentation
+**Migration from 4.x:** `Identity.self_model.profile()` now returns `None` if no profile has been explicitly formed. `who_am_i()` and `choose()` require an existing profile; they no longer silently instantiate a personality. Existing stored profiles remain readable. For applications intentionally using configured priorities, call `form(name, purpose, priorities)` explicitly. Back up databases before upgrading. The new relational ledger uses its own table; it does not automatically reinterpret old events.
 
-- [Standing commitments](docs/commitments.md)
-- [Adaptive self](docs/adaptive.md)
-- [Scientific self API](docs/science.md)
-- [Experimental design, robust inference and calibration](docs/critical.md)
-- [Survival abstraction and validation](docs/viability.md)
-- [Runnable examples](examples/)
+## Scope
+
+RID is substrate-neutral at the level of its formal models: evidence can come from computational, biological or other processes. It does not establish that every implementation with the same description is causally equivalent, that structural significance is subjective meaning, that reciprocal groups constitute a self, or that any process is conscious. Model families, observable coordinates and admissible interventions remain host-supplied. RID exposes the limits of the evidence rather than silently resolving them.
 
 ## Development
 
-From a local clone:
-
-```shell
+```sh
 python -m pip install .
 python -m unittest discover -v
-python -m examples.critical_observer
-python -m examples.scientific_self
+python -m examples.relational_lab
 ```
-
-The [engine](rid_identity/) contains the complete runtime implementation. The [regression suite](tests/) covers the current APIs, persistent storage, inference, calibration, planning and viability. CI tests Python 3.10 and 3.13.
-
-## Licence
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE).

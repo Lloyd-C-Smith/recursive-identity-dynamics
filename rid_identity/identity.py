@@ -29,7 +29,7 @@ class Snapshot:
 
 
 class Identity:
-    """A persistent self and standing commitments in a local SQLite database.
+    """A host-assigned namespace and standing commitments in a local SQLite database.
 
     Open the same path and identity ID to resume. Supply stable event IDs
     when retrying deliveries. Use a context manager to close the connection.
@@ -46,7 +46,7 @@ class Identity:
 
     @property
     def self_model(self) -> SelfModel:
-        """The same self across sessions using this path and identity ID."""
+        """Optional explicit profile; reading it never creates a persona."""
         return self._self_model
 
     @property

@@ -1,4 +1,4 @@
-"""A persistent self that chooses according to its priorities and remembered outcomes."""
+"""Explicitly configured legacy profiles; not a mechanism of emergent selfhood."""
 
 from __future__ import annotations
 
@@ -15,15 +15,6 @@ from ._validation import _text
 
 def _event_id(value: str | None) -> str:
     return uuid4().hex if value is None else _text("event_id", value, identifier=True)
-
-
-def _origin() -> dict:
-    return {
-        "op": "form", "event_id": _event_id(None), "name": "RID",
-        "purpose": "I explore unfamiliar things, care for what is entrusted to me, "
-                   "and carry useful discoveries forward.",
-        "priorities": {"curiosity": 0.5, "care": 0.3, "continuity": 0.2},
-    }
 
 
 def _mapping(field: str, values: Mapping) -> dict:
@@ -145,27 +136,21 @@ def _receipt(command: dict, row: dict) -> SelfProfile | Decision | Reflection:
 
 
 class SelfModel:
-    """Access through Identity.self_model. Each stored namespace has one persistent self."""
+    """Optional host-configured profile within a storage namespace."""
 
     def __init__(self, store: Store):
         self._store = store
 
-    def profile(self) -> SelfProfile:
-        """Read the self, forming native RID on first use."""
+    def profile(self) -> SelfProfile | None:
+        """Read an existing profile without creating one."""
         state = self._store.load_self()
-        if state is None:
-            try:
-                state = self._store.apply_self(_origin(), transition)
-            except InvalidTransitionError:
-                # Another handle formed this same self between the read and the write.
-                state = self._store.load_self()
-                if state is None:
-                    raise
-        return SelfProfile._read(state)
+        return None if state is None else SelfProfile._read(state)
 
     def who_am_i(self) -> str:
         """Introduce this self from its current profile and most recent observed outcome."""
         profile = self.profile()
+        if profile is None:
+            raise InvalidTransitionError("No configured profile. Call form() explicitly.")
         statement = profile.purpose.strip()
         if not statement.endswith((".", "!", "?")):
             statement += "."
@@ -179,7 +164,7 @@ class SelfModel:
 
     def form(self, name: str, purpose: str, priorities: Mapping[str, float], *,
              event_id: str | None = None) -> SelfProfile:
-        """Form a custom self before the first profile read or choice."""
+        """Explicitly configure a profile before choosing. Reading does not form one."""
         command = {"op": "form", "event_id": _event_id(event_id), "name": name,
                    "purpose": purpose, "priorities": _mapping("priorities", priorities)}
         return SelfProfile._read(self._store.apply_self(command, transition))
@@ -196,7 +181,7 @@ class SelfModel:
             "options": [{"key": action, "impacts": _mapping("impacts", impacts)}
                         for action, impacts in _mapping("options", options).items()],
         }
-        row = self._store.apply_self(command, transition, origin=_origin())
+        row = self._store.apply_self(command, transition)
         return Decision._read(row)
 
     def reflect(self, decision_id: str, outcomes: Mapping[str, float], *, note: str,

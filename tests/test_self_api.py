@@ -15,8 +15,12 @@ class PublicSelfTests(unittest.TestCase):
     def test_unaccepted_first_choice_leaves_room_for_custom_formation(self):
         with Identity(self.path) as agent:
             me = agent.self_model
-            with self.assertRaises(ValueError):
+            self.assertIsNone(me.profile())
+            with self.assertRaises(InvalidTransitionError):
+                me.who_am_i()
+            with self.assertRaises(InvalidTransitionError):
                 me.choose("What next?", {"rush": {"unknown": 1}})
+            self.assertIsNone(me.profile())
             self.assertEqual(me.history(), ())
             formed = me.form("Iris", "I keep a record.", {"accuracy": 4, "speed": 1},
                              event_id="first")
@@ -31,6 +35,7 @@ class PublicSelfTests(unittest.TestCase):
             me = agent.self_model
             agent.commit("self", "Keep the archive", source="editor", reason="My brief",
                          event_id="select")
+            me.form("Archive", "I keep a record.", {"curiosity": .5, "care": .3, "continuity": .2})
             options = MappingProxyType({"inspect": {"curiosity": 1}, "file": {"care": 1}})
             first = me.choose("Handle a record", options, event_id="select")
             lesson = me.reflect(first.event_id, {"care": -1}, note="An edge tore.",
@@ -67,6 +72,10 @@ class PublicSelfTests(unittest.TestCase):
     def test_isolation_and_tie_break_after_serialization(self):
         with Identity(self.path) as agent, Identity(self.path, "other") as other:
             left, right = agent.self_model, other.self_model
+            self.assertIsNone(left.profile())
+            self.assertIsNone(right.profile())
+            left.form("Left", "Configured test profile.", {"curiosity": 1})
+            right.form("Right", "Configured test profile.", {"curiosity": 1})
             options = {"z": {"curiosity": 1}, "a": {"curiosity": 1}}
             decision = left.choose("Choose one", options, event_id="mine")
             self.assertEqual(decision.action, "z")

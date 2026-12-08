@@ -1,15 +1,17 @@
-"""RID's embeddable identity and commitment engine."""
+"""RID: relational evidence, reflexive inference and optional configured profiles."""
 
 from ._types import (
     Change, Commitment, CommitmentExistsError, EventConflictError, Evidence, Explanation,
     IdentityError, InvalidTransitionError, UnknownCommitmentError, VersionConflictError,
 )
+from .relational import Engine, operation_roles, reflexive_predictions
 from .identity import Identity, Snapshot
 from .adaptive import AdaptiveSelf
 from .science import Scientist
 from .selfhood import Decision, Experience, Reflection, SelfEvent, SelfModel, SelfProfile
 
 __all__ = [
+    "Engine", "operation_roles", "reflexive_predictions",
     "Scientist", "AdaptiveSelf", "Change", "Commitment", "CommitmentExistsError", "Decision", "EventConflictError", "Evidence",
     "Experience", "Explanation", "Identity", "IdentityError", "InvalidTransitionError",
     "Reflection", "SelfEvent", "SelfModel", "SelfProfile", "Snapshot", "UnknownCommitmentError",

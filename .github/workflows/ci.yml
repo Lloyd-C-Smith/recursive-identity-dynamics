@@ -30,9 +30,11 @@ jobs:
       - name: Installed-package smoke test
         working-directory: ${{ runner.temp }}
         run: |
-          python -c "from importlib.metadata import distribution; from importlib.util import find_spec; from rid_identity import Identity; from rid_identity.viability import fit_self_model; d = distribution('recursive-identity-dynamics'); assert not d.requires; assert any(str(p) == 'rid_identity/py.typed' for p in d.files); assert find_spec('rid_v2') is None; Identity(':memory:', 'smoke').close()"
+          python -c "from importlib.metadata import distribution; from importlib.util import find_spec; from rid_identity import Engine, Identity, operation_roles, reflexive_predictions; from rid_identity.viability import fit_self_model; d = distribution('recursive-identity-dynamics'); assert not d.requires; assert any(str(p) == 'rid_identity/py.typed' for p in d.files); assert find_spec('rid_v2') is None; e = Engine(); assert e.history() == []; e.close(); i = Identity(':memory:', 'smoke'); assert i.self_model.profile() is None; i.close(); assert reflexive_predictions({'a':'b','b':'a'})['status'] == 'impossible'"
       - name: Full regression suite
         run: python -m unittest discover -v
+      - name: Relational engine example
+        run: python -m examples.relational_lab
       - name: Scientific self example
         run: python -m examples.scientific_self
       - name: Critical observer example

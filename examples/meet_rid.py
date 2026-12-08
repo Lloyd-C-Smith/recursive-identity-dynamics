@@ -8,7 +8,7 @@ from rid_identity import Identity
 
 SITUATION = "An unfamiliar four-note call turns up in our sound archive. How should I listen?"
 
-# The host estimates the effects. RID weighs them against its own priorities.
+# The host supplies estimates and explicit profile priorities.
 OPTIONS = {
     "isolate the signal": {"curiosity": 0.9, "care": 0.4, "continuity": 0.6},
     "play both channels": {"curiosity": 0.62, "care": 0.7, "continuity": 0.6},
@@ -22,6 +22,10 @@ PLAYBACK = {"isolate the signal": RECORDING[:1], "play both channels": RECORDING
 def visit_archive(path: Path, *, record_outcome: bool) -> None:
     with Identity(path, "rid") as agent:
         me = agent.self_model
+        # This demonstration deliberately supplies a legacy persona.
+        if me.profile() is None:
+            me.form("Archive guide", "I care for the archive.",
+                    {"curiosity": .5, "care": .3, "continuity": .2})
         print(me.who_am_i())
         print("Self ID:", me.profile().self_id)
         decision = me.choose(SITUATION, OPTIONS)

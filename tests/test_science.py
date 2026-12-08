@@ -321,7 +321,7 @@ class DurabilityTests(unittest.TestCase):
                 self.assertIsNone(a.science.predict("c", "left", {"health": 0.1}))
                 train_affine(a.science)
                 a.commit("rule", "safe", source="host", reason="approved")
-                identity = a.self_model.profile().self_id
+                identity = a.self_model.form("Legacy", "Configured test profile.", {"care": 1}).self_id
             with Identity(path, "relay") as a:
                 self.assertEqual(a.science.configure(event_id="adopt"), new)
                 self.assertEqual(a.adaptive.snapshot()["self_id"], old["self_id"])

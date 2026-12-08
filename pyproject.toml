@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "recursive-identity-dynamics"
-version = "4.2.0"
-description = "Persistent identity, adaptive self-modelling and bounded scientific inference"
+version = "5.0.0"
+description = "Substrate-neutral relational evidence, symbolic structure and reflexive inference"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
