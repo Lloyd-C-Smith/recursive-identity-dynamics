@@ -1,110 +1,70 @@
 # Recursive Identity Dynamics (RID)
 
-## 4.2 — The Viable Self
+### Identity, observerhood and the emergence of invariance
 
-**An observer must learn not only how its world behaves, but also what its evidence cannot establish.**
+**What persists through change, what makes that persistence causally significant, and how can an observer establish the difference?**
 
-RID is an embeddable Python engine for persistent identity, adaptive self-models and scientific inference. It connects observation, memory, prediction, intervention and revision in a persistent feedback loop. A host supplies measured states, permitted experiments, candidate explanations and resource constraints. RID compares models, identifies ambiguity, recommends useful experiments and retains the evidence behind its recommendations.
+Recursive Identity Dynamics (RID) is an interdisciplinary computational and theoretical research programme investigating the emergence, maintenance and limits of invariance within dynamical systems.
 
-The scientific ambition is operational objectivity: separate what changes under observation or intervention from what remains supported across every admissible description. The implementation makes that ambition testable within explicit, bounded models. It is not a claim that consciousness creates reality, a derivation of new physical laws, or an autonomous scientist.
+Its organising hypothesis is that identity can be understood as the persistence of causally significant organisation through transformation, rather than the preservation of a fixed object, representation or label. The research asks when a system's representation of itself becomes part of the dynamics that sustain it, and how observers within a system can distinguish genuine invariants from contingent stability.
 
-## What's new in 4.2?
+This motivates a broader investigation into observerhood, objectivity, causal geometry and physical symmetry. A shared research question does not imply a shared mechanism: the connections between these domains must be established, not assumed.
 
-Discover survival-relevant internal states from controlled transition counts, plan under a finite lifetime resource budget, and quantify the limits of the learned abstraction using independent validation data. The new dependency-free `rid_identity.viability` module exposes `fit_self_model`, `survival_plan` and `audit_self_model`. The host still defines failure, supplies measured state labels and actions, and approves execution. The model is finite and Markovian; its statistical guarantees are conditional on independent holdout evidence.
+[Research agenda](RESEARCH.md) · [Software guide](docs/software-4.2.md) · [Research reproducibility](research/README.md) · [Manuscript roadmap](papers/README.md) · [Changelog](CHANGELOG.md)
 
-[Viable Self guide](docs/viability.md) · [Regression examples](tests/test_viability.py)
+## Foundational questions
 
-## Retained 4.1 capabilities
+- What distinguishes a persistent individual from a temporary arrangement?
+- When does a representation of self become causally relevant to the system's own persistence?
+- What distinguishes genuine invariance from stable behaviour under a limited set of interventions?
+- What can an observer establish from inside the dynamics it observes, and what remains unidentifiable?
+- Can relational dynamics generate effective distance and geometric structure without presupposing spatial coordinates?
+- Under what conditions can relativistic behaviour and universal physical symmetries emerge and remain stable?
 
-| Capability | The Critical Observer |
+## Research programme
+
+| Strand | Central problem |
 | --- | --- |
-| Nonlinear learning | Competes local response models against constant, affine and quadratic dynamics; can retain multiple stable response regimes. |
-| Critical revision | Requires controlled, repeated contradictions at a matched state before invalidating a context. Archives earlier evidence rather than treating every surprise as a changed law. |
-| Decision-directed inquiry | Values information by the decision it enables, rather than only by entropy reduction. |
-| Multistep experimentation | Searches outcome-contingent policies within a bounded horizon and cumulative resource budget. |
-| Robust inference | Optimizes a randomized one-shot violation test against the hardest supplied alternative, returning explicit lower and upper bounds. |
-| Identifiability | Groups observationally equivalent hypotheses; certifies scalar claims only across the logically compatible supplied models. |
-| Instrument uncertainty | Computes sharp change bounds for a positive affine instrument with bounded reference error and drift. |
+| **Identity and organisational persistence** | Identify the structures and processes that maintain functional continuity through changes of state, representation and environment. |
+| **Endogenous observerhood** | Understand self-modelling, prediction, intervention and revision by systems participating in their own environment. |
+| **Objectivity and identifiability** | Separate what evidence establishes from what merely fits an observer's model; quantify the consequences of incomplete access and instrument uncertainty. |
+| **Emergent causal geometry** | Investigate which relational and signalling processes can support operational distance, propagation laws and effective geometry. |
+| **Invariance and physical symmetry** | Determine the conditions under which effective symmetries arise, withstand perturbations and interactions, and apply across sectors. |
 
-All previous identity, commitment, adaptive and scientific APIs remain available. The host approves and executes every action and experiment. RID never grants itself permissions, overrides shutdown, or claims its supplied model family is exhaustive.
+These strands constitute a research agenda, not a derivation of one domain from another.
 
-## Install
+## Computational implementation
 
-Python 3.10 or later; no third-party runtime dependencies.
+**Current implementation: RID 4.2 — The Viable Self.**
+
+The embeddable Python engine provides a concrete research instrument for persistent identity, adaptive self-models and bounded scientific inference.
+
+It connects observation, memory, prediction, intervention and revision in a persistent feedback loop. A host supplies measured states, candidate explanations, permitted experiments and resource constraints. The engine compares models, exposes ambiguity, recommends experiments and retains the evidence behind its recommendations.
+
+Implemented capabilities include:
+
+- Persistent identities, commitments and auditable evidence histories.
+- Adaptive self-models and state-conditioned learning and prediction.
+- Matched causal interventions and dependency analysis.
+- Controlled model revision and competing nonlinear response models.
+- Resource-constrained, decision-directed experimental planning.
+- Observational equivalence, identifiability and robust inference.
+- Calibration bounds under specified instrument uncertainty.
+- Survival-relevant state abstraction, finite-horizon planning and independent holdout audits.
+
+The implementation is advisory. The host defines failure, available actions and measurements, and approves and executes every action. The model families and statistical guarantees are explicitly bounded. The software neither grants itself permissions nor overrides shutdown.
+
+## Install and run
+
+Python 3.10 or later; the SDK has no third-party runtime dependencies.
 
 ```shell
 python -m pip install "git+https://github.com/Lloyd-C-Smith/recursive-identity-dynamics.git@main"
 ```
 
-## Meet the critical observer
+Start with the [critical observer example](examples/critical_observer.py), which demonstrates why routine observations may fail to distinguish competing explanations and how an informative reference experiment can resolve a bounded ambiguity.
 
-Two explanations predict exactly the same routine measurement. A trusted reference can distinguish them. RID explicitly reports what is and is not identified, then recommends the informative test:
-
-```python
-from rid_identity import Identity
-
-with Identity(":memory:", "observer") as agent:
-    me = agent.science
-    me.configure({"health": 0.8})
-    me.define_study("world", {"A": .5, "B": .5}, {
-        "routine": {"cost": {"shots": 1}, "likelihoods": {
-            "A": {"yes": .5, "no": .5}, "B": {"yes": .5, "no": .5}}},
-        "reference": {"cost": {"shots": 1}, "likelihoods": {
-            "A": {"yes": 1, "no": 0}, "B": {"yes": 0, "no": 1}}},
-    }, {"shots": 2})
-    print(me.equivalent_models("world", ["routine"]))
-    print(me.claim_bounds("world", {"A": 0, "B": 1}))
-    choice = me.recommend_experiment("world", ["routine", "reference"],
-                                     objective="identify", horizon=2)
-    print(choice["experiment"])  # reference
-    # Simulated result; execute approved experiments in your host application.
-    me.record_experiment(choice["event_id"], "yes")
-    print(me.claim_bounds("world", {"A": 0, "B": 1}))
-```
-
-Use a file-backed SQLite database and reuse the same identity key to resume. Configure only once, when `snapshot()` is `None`. A previously configured 4.0 scientific self retains its ID, evidence, studies and resource balances.
-
-## Explore the API
-
-| `agent.science` | Purpose |
-| --- | --- |
-| `learn` / `predict` / `assess` | Learn state-conditioned transitions, compare models and monitor uncertainty. |
-| `choose` / `reflect` | Plan allowed actions under finite budgets and report actual consequences. |
-| `probe` / `dependencies` | Record matched individual and collective interventions. |
-| `define_study` | Supply competing hypotheses, likelihoods and integer resource budget. |
-| `design_experiment` / `recommend_experiment` | Compare bounded policies or record the first authorized recommendation. Objectives: identify, utility, information; recorded one-shot detect is also available. |
-| `robust_design` | Find a one-shot worst-case detection mixture and an optimality certificate. |
-| `equivalent_models` / `claim_bounds` | Expose identical likelihoods and bounds across compatible models. |
-| `record_experiment` | Update the study from a reported result, debit its cost exactly once. |
-| `snapshot` / `history` / `study` | Inspect the current model and original event receipts. |
-
-`rid_identity.calibration.change_bounds` separately computes normalized-reading change intervals under explicit reference uncertainty. `recommend_experiment(name, allowed)` without a new objective retains the 4.0 information-gain heuristic. Planning is advisory, conditional on the supplied measurements and likelihoods. A resource ledger does not reserve or execute real-world actions.
-
-[Critical observer guide](docs/critical.md) · [Scientific self API](docs/science.md) · [Runnable critical observer](examples/critical_observer.py)
-
-## Research meets engineering
-
-The research programme has repeatedly exposed concrete failures in earlier versions. These are now regression cases rather than speculative features:
-
-| Simulated benchmark | Earlier RID | RID 4.1 |
-| --- | --- | --- |
-| Bistable chemical model, 576 held-out states, four training orders | 271–526 correct; 1–4 false context resets | 553 correct in each order; zero false resets |
-| Calibration vs irrelevant historical tag | 91.4% expected survival | 94.7% expected survival using task utility |
-| Nested observer, 2-unit budget | 36.50% identification | 47.54%, matching bounded optimal policy |
-| Nested observer, 6-unit budget | 71.41% identification | 72.63%, matching bounded optimal policy |
-| Hidden oscillation, eight possible frequencies | Information objective can select a blind test | 56.25% worst-case detection with appropriate timing candidates; matching numerical bounds |
-| Drifting references | No explicit calibrated change interval | 4% normalized decline can remain ambiguous; stable references certify direction |
-
-The nonlinear model ties nearest-neighbour classification and trails the task-specific logistic classifier. The earlier 99-state quantum-reservoir benchmark remains covered. These are controlled mathematical cases, not general superiority over established scientific methods. The new decision planner assumes fixed, conditionally independent likelihoods; robust optimization is one-shot; calibration bounds require stated instrument assumptions. Model generation, latent-state discovery and broader validation remain open research problems.
-
-## Compatibility and development
-
-- [RID 3.0 adaptive self](docs/adaptive.md)
-- [Legacy self example](examples/meet_rid.py)
-- [Standing commitments](docs/commitments.md)
-- [Original symbolic and control research](docs/research.md)
-
-No destructive database migration is required. Back up existing databases before upgrades. New forecasts may differ from 4.0 because the inference algorithm changed; original decision receipts remain unchanged. Legacy APIs and the original research code are preserved.
+From a local clone:
 
 ```shell
 python -m pip install . -r requirements.txt
@@ -113,4 +73,42 @@ python -m examples.critical_observer
 python -m examples.scientific_self
 ```
 
-Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE) · [Original software citation on Zenodo](https://doi.org/10.5281/zenodo.21131741)
+Use the [software guide](docs/software-4.2.md) for a runnable quickstart, API reference, benchmark comparisons, assumptions and compatibility notes.
+
+## Scientific methodology
+
+RID distinguishes philosophical hypotheses, mathematical results under explicit assumptions, controlled computational findings and empirically validated claims about physical reality.
+
+The programme prioritises reproducibility, controlled comparisons, independent validation, explicit falsification criteria, competing explanations and the preservation of negative results. Internal coherence, agreement and predictive success in a restricted model are not sufficient by themselves to establish a physical law.
+
+In particular, reproducing a target symmetry is not equivalent to explaining its origin or demonstrating its stability under all relevant interactions.
+
+## Current research status
+
+The software and its regression cases are present in this repository. The parallel theoretical investigations into causal geometry and physical symmetry remain a developing research track. Candidate results from exploratory work require their own assumptions, derivations, code, tests and independent checks before being treated as repository-verified findings.
+
+RID does not presently claim to establish consciousness, derive spacetime from first principles, select three spatial dimensions, recover universal interacting Lorentz symmetry, or explain the physical value of the speed of light. It does not claim that belief alone changes external physical laws.
+
+The objective is to determine which mechanisms are sufficient, which are necessary, and where proposed explanations fail.
+
+## Documentation and source
+
+| Resource | Purpose |
+| --- | --- |
+| [Research agenda](RESEARCH.md) | Research questions, candidate mechanisms, limitations and falsification criteria. |
+| [Software guide](docs/software-4.2.md) | Complete technical overview of RID 4.2, including its inherited 4.1 capabilities. |
+| [Viable self](docs/viability.md) | Finite Markov abstraction, survival planning and statistical guarantees. |
+| [Critical observer](docs/critical.md) | Robust inference, identifiability and experimental design. |
+| [Scientific self](docs/science.md) and [adaptive self](docs/adaptive.md) | Scientific and adaptive APIs. |
+| [Standing commitments](docs/commitments.md) | Commitment and persistence semantics. |
+| [Original research foundations](docs/research.md) | Symbolic and control experiments, including the deliberately privileged self-token. |
+| [Research workspace](research/README.md) and [paper roadmap](papers/README.md) | Reproducibility standards and prospective manuscripts. |
+| [Source](rid_identity/) · [Tests](tests/) · [Examples](examples/) | Implementation and regression evidence. |
+
+## Authorship and citation
+
+Created by **Lloyd Christopher Smith**.
+
+[MIT licence](LICENSE) · [Original software citation on Zenodo](https://doi.org/10.5281/zenodo.21131741)
+
+The original software citation should not be interpreted as a publication or independent validation of the subsequent theoretical research.
