@@ -92,6 +92,8 @@ The [relational engine guide](docs/relational.md) specifies the inputs, guarante
 
 The [integrated perspective benchmark](docs/perspective.md) combines these modules to test operational channel alignment, including ambiguous and unmatched cases. It is not a self-discovery API.
 
+The [anonymous structural-role benchmark](docs/anonymous_roles.md) tests distributed self-location limits, temporary access markers and role changes without a globally privileged process. It is a research control, not an identity API.
+
 ## Existing scientific and adaptive tools
 
 The previous engine remains available for applications requiring persistent commitments, quantitative prediction, calibrated inference, bounded experimental design or viability planning. These are optional tools, not assumptions of the new entry point.
@@ -121,6 +123,7 @@ python -m examples.revision_lab
 python -m examples.publication_lab
 python -m examples.epistemic_lab
 python -m examples.perspective_lab
+python -m examples.anonymous_roles_lab
 ```
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE).
