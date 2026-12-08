@@ -90,6 +90,8 @@ The operation is supplied by the host. The structural role is computed, not assi
 
 The [relational engine guide](docs/relational.md) specifies the inputs, guarantees and limitations.
 
+The [integrated perspective benchmark](docs/perspective.md) combines these modules to test operational channel alignment, including ambiguous and unmatched cases. It is not a self-discovery API.
+
 ## Existing scientific and adaptive tools
 
 The previous engine remains available for applications requiring persistent commitments, quantitative prediction, calibrated inference, bounded experimental design or viability planning. These are optional tools, not assumptions of the new entry point.
@@ -118,6 +120,7 @@ python -m examples.boundary_lab
 python -m examples.revision_lab
 python -m examples.publication_lab
 python -m examples.epistemic_lab
+python -m examples.perspective_lab
 ```
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE).

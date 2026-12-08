@@ -47,6 +47,8 @@ jobs:
         run: python -m examples.publication_lab
       - name: Higher-order information audit example
         run: python -m examples.epistemic_lab
+      - name: Integrated perspective benchmark
+        run: python -m examples.perspective_lab
       - name: Scientific self example
         run: python -m examples.scientific_self
       - name: Critical observer example
