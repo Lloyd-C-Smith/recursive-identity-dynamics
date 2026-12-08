@@ -51,6 +51,8 @@ jobs:
         run: python -m examples.perspective_lab
       - name: Anonymous structural role benchmark
         run: python -m examples.anonymous_roles_lab
+      - name: Matched-memory agency benchmark
+        run: python -m examples.agency_memory_lab
       - name: Scientific self example
         run: python -m examples.scientific_self
       - name: Critical observer example

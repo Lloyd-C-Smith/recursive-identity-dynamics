@@ -1,0 +1,25 @@
+# Operational agency and matched memory
+
+Run `python -m examples.agency_memory_lab`. This standalone research control, not a new runtime API, tests a representation of command effects against an information-matched ordinary memory. No personal identity, intrinsic goal or biological substrate is required. The intervention interface, resettable stationary responses within a context, two-bit output algebra, context-shift family and externally evaluated prediction/control tasks are supplied.
+
+## Exact experiment
+
+Two commands return unknown values x0 and x1 in the two-bit alphabet. Observe both once; the 16 possible tables are equally represented. The environment subsequently XORs both responses with the same arbitrary two-bit offset. One fresh observation gives z, the new command-zero response. The factored representation predicts the new command-one response as z XOR (x0 XOR x1). The raw-memory implementation instead translates the old command-one response by the baseline change x0 XOR z. The formulas are algebraically identical and use the same information. Across all 64 combinations of old table and new baseline both predict exactly, and the resulting policy reaches the requested target when possible or correctly abstains in all 256 table/baseline/target combinations. Unadapted command-one lookup predicts 16/64 correctly. This is not a comparison against a powerless baseline: the raw-memory adaptive comparator ties the factored representation.
+
+## Memory deletion and sufficient statistics
+
+For each retained memory summary and fresh baseline, enumerate all compatible old tables under the declared uniform distribution. Optimal exact forecasting chooses the most frequent output in each group. Retaining only the two-bit difference x0 XOR x1 yields 64/64 correct; retaining either old output alone yields 16/64. Retaining only the Boolean flag that the two old outputs differ yields 32/64. These are optimal decoders after information deletion, not simulated neurological lesions.
+
+Search all 35 distinct two-dimensional row spaces of binary linear maps on the four old memory bits. Exactly one row space preserves all distinctions needed for transfer: the span of masks 5 and 10 (the coordinatewise difference). Eighteen spaces allow 32/64 exact predictions and sixteen allow 16/64. This is exhaustive in-sample sufficiency analysis over the supplied family, not independent validation of a learned feature on natural data. The same result holds for arbitrary encodings in the following precise sense: with a new baseline supplied, perfect prediction requires distinguishing all four possible differences. Two bits suffice, and any four-code exact summary must partition the old tables by their difference, up to relabelling. The action-effect feature is thus task-specific, not a privileged self-token.
+
+All 20,160 invertible four-bit linear encodings permit exact reconstruction of the old table and therefore the same adaptive prediction. 1,290,240 full-memory comparisons pass. Retaining their first two coordinates and erasing the others yields optimal scores of 16/64 for 9,216 encodings, 32/64 for 10,368, and 64/64 for 576. The lesion effect depends on which information is lost, not merely the number of bits or whether a register is named self. These encodings have matched storage capacity; no general runtime, circuit complexity or implementation cost equality is claimed.
+
+Without a fresh baseline, all 120 unordered pairs of distinct old tables have incompatible correct command/abstention responses for at least one target. Hence exact target control for arbitrary tables requires at least 16 distinguishable memory states. An ordinary memory with four bits is sufficient.
+
+## Adversarial control
+
+If the context also changes the action-dependent difference, the old observations and the fresh baseline can be identical while the new command-one response differs. In all 192 cases where the difference changes, the transfer prediction fails. No algorithm given only these observations can discriminate such alternatives without a further assumption or informative probe.
+
+## Consequence for RID
+
+A functional action-effect representation is useful and can be compressed, but the same information can be stored and used without explicit self-reference. For any finite controller, invertible relabelling of internal states with correspondingly transformed update, readout and lesion maps preserves the associated behaviour. To test a stronger architectural hypothesis requires independent restrictions on admissible recodings, interventions, computational costs or physical implementation. This simple equivalence does not rule out such hypotheses, intrinsic semantics or consciousness. It does rule out using a performance loss from a named register as sufficient evidence of emergent selfhood. Related established background: state-space realization and state-coordinate equivalence; comparator and predictive accounts of agency. The local command interface is still supplied, not discovered. No self-representation was spontaneously generated.
