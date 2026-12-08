@@ -2,13 +2,14 @@
 
 **A substrate-neutral experimental engine for relational structure, interpretation and reflexive inference.**
 
-RID 5.0 starts with evidence, not a self. It provides tools for investigating how distinctions acquire structural roles, how competing interpretations can be tested, and what changes when a prediction participates in the process it describes.
+RID 5.1 starts with evidence, not a self. It provides tools for investigating how distinctions acquire structural roles, how competing interpretations can be tested, and what changes when a prediction participates in the process it describes.
 
 It is an embeddable Python library, not an autonomous agent or a claim to have solved consciousness.
 
 ## Design
 
 - **No predefined persona.** Opening the new engine creates no name, purpose, preferences, self-token or survival objective.
+- **Symbolic grammar discovery.** Infer exact compositional equivalences across compatible finite transition models; retain ambiguity and reject contradictory evidence.
 - **Relational structure.** Discover structural roles and symmetries in finite symbolic operations.
 - **Evidence before interpretation.** Retain competing models until measurements distinguish them; report missing evidence and inconsistent observations.
 - **Reciprocal organisation.** Use matched interventions to investigate candidate causal groups without equating them with individuals.
@@ -70,6 +71,7 @@ The operation is supplied by the host. The structural role is computed, not assi
 
 | API | Purpose |
 | --- | --- |
+| `discover_grammar` | Discover canonical words, rewrite rules and possible outcomes from transition observations; [guide](docs/grammar.md) |
 | `Engine.observe` / `history` | Persistent evidence and provenance |
 | `Engine.audit` | Eliminate inconsistent deterministic hypotheses, preserve ambiguity, recommend discriminating queries |
 | `Engine.probe` / `causal_report` | Record matched interventions, expose coverage and candidate reciprocal groups |
@@ -100,6 +102,7 @@ RID is substrate-neutral at the level of its formal models: evidence can come fr
 python -m pip install .
 python -m unittest discover -v
 python -m examples.relational_lab
+python -m examples.grammar_lab
 ```
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE).
