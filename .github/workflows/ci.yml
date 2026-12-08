@@ -25,9 +25,15 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
-      - name: Install SDK and research test dependencies
-        run: python -m pip install . -r requirements.txt
+      - name: Install SDK
+        run: python -m pip install .
+      - name: Installed-package smoke test
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -c "from importlib.metadata import distribution; from importlib.util import find_spec; from rid_identity import Identity; from rid_identity.viability import fit_self_model; d = distribution('recursive-identity-dynamics'); assert not d.requires; assert any(str(p) == 'rid_identity/py.typed' for p in d.files); assert find_spec('rid_v2') is None; Identity(':memory:', 'smoke').close()"
       - name: Full regression suite
         run: python -m unittest discover -v
       - name: Scientific self example
         run: python -m examples.scientific_self
+      - name: Critical observer example
+        run: python -m examples.critical_observer

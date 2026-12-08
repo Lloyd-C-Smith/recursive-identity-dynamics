@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "recursive-identity-dynamics"
 version = "4.2.0"
-description = "Persistent critical self-models, survival abstraction and bounded scientific inference"
+description = "Persistent identity, adaptive self-modelling and bounded scientific inference"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -17,4 +17,7 @@ dependencies = []
 Repository = "https://github.com/Lloyd-C-Smith/recursive-identity-dynamics"
 
 [tool.setuptools]
-packages = ["rid_identity", "rid_v2"]
+packages = ["rid_identity"]
+
+[tool.setuptools.package-data]
+rid_identity = ["py.typed"]
