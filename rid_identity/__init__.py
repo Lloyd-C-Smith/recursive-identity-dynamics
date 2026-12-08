@@ -10,6 +10,7 @@ from .memory import MemoryDiscovery, MemoryLimit, PredictiveMachine, discover_me
 from .boundaries import BoundaryLimit, discover_boundaries
 from .revision import Diagnosis, RevisionRun, RevisionStep, diagnose, learn_reset
 from .publication import PublicationAudit, PublicationRow, audit_publication, investigate_publication
+from .epistemic import AccessAudit, AccessLimit, infer_access
 from .identity import Identity, Snapshot
 from .adaptive import AdaptiveSelf
 from .science import Scientist
@@ -22,6 +23,7 @@ __all__ = [
     "BoundaryLimit", "discover_boundaries",
     "Diagnosis", "RevisionRun", "RevisionStep", "diagnose", "learn_reset",
     "PublicationAudit", "PublicationRow", "audit_publication", "investigate_publication",
+    "AccessAudit", "AccessLimit", "infer_access",
     "Scientist", "AdaptiveSelf", "Change", "Commitment", "CommitmentExistsError", "Decision", "EventConflictError", "Evidence",
     "Experience", "Explanation", "Identity", "IdentityError", "InvalidTransitionError",
     "Reflection", "SelfEvent", "SelfModel", "SelfProfile", "Snapshot", "UnknownCommitmentError",
