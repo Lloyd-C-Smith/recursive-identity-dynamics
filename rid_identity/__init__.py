@@ -9,6 +9,7 @@ from .grammar import Grammar, GrammarLimit, discover_grammar
 from .memory import MemoryDiscovery, MemoryLimit, PredictiveMachine, discover_memory
 from .boundaries import BoundaryLimit, discover_boundaries
 from .revision import Diagnosis, RevisionRun, RevisionStep, diagnose, learn_reset
+from .publication import PublicationAudit, PublicationRow, audit_publication, investigate_publication
 from .identity import Identity, Snapshot
 from .adaptive import AdaptiveSelf
 from .science import Scientist
@@ -20,6 +21,7 @@ __all__ = [
     "MemoryDiscovery", "MemoryLimit", "PredictiveMachine", "discover_memory",
     "BoundaryLimit", "discover_boundaries",
     "Diagnosis", "RevisionRun", "RevisionStep", "diagnose", "learn_reset",
+    "PublicationAudit", "PublicationRow", "audit_publication", "investigate_publication",
     "Scientist", "AdaptiveSelf", "Change", "Commitment", "CommitmentExistsError", "Decision", "EventConflictError", "Evidence",
     "Experience", "Explanation", "Identity", "IdentityError", "InvalidTransitionError",
     "Reflection", "SelfEvent", "SelfModel", "SelfProfile", "Snapshot", "UnknownCommitmentError",

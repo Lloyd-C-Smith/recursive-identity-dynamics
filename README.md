@@ -2,13 +2,14 @@
 
 **A substrate-neutral experimental engine for relational structure, interpretation and reflexive inference.**
 
-RID 5.4 starts with evidence, not a self. It provides tools for investigating how distinctions acquire structural roles, how competing interpretations can be tested, and what changes when a prediction participates in the process it describes.
+RID 5.5 starts with evidence, not a self. It provides tools for investigating how distinctions acquire structural roles, how competing interpretations can be tested, and what changes when a prediction participates in the process it describes.
 
 It is an embeddable Python library, not an autonomous agent or a claim to have solved consciousness.
 
 ## Design
 
 - **No predefined persona.** Opening the new engine creates no name, purpose, preferences, self-token or survival objective.
+- **Interventional publication audit.** Test whether issued predictions change outcomes, preserve uncertainty over missing interventions and identify certified or impossible public forecasts.
 - **Active model revision.** Select bounded diagnostic experiments, revise predictive states and test ambiguous interpretations without an assumed self.
 - **Candidate boundary discovery.** Enumerate exact product decompositions; distinguish primitive control from composed endpoint control without assigning a self.
 - **Predictive state discovery.** Infer missing distinctions from reset histories, test competing minimum-size models and construct a conditional grammar over inferred states.
@@ -74,6 +75,7 @@ The operation is supplied by the host. The structural role is computed, not assi
 
 | API | Purpose |
 | --- | --- |
+| `audit_publication` / `investigate_publication` | Test prediction-induced effects and bound consistent public forecasts; [guide](docs/publication.md) |
 | `learn_reset` / `diagnose` | Active bounded predictive-state revision and hypothesis discrimination; [guide](docs/revision.md) |
 | `discover_boundaries` / `boundaries.from_memory` | Enumerate candidate product cuts and compare intervention policies; [guide](docs/boundaries.md) |
 | `discover_memory` | Infer latent predictive states, detect observation-only state failures, compare models and propose bounded diagnostic experiments; [guide](docs/memory.md) |
@@ -112,6 +114,7 @@ python -m examples.grammar_lab
 python -m examples.memory_lab
 python -m examples.boundary_lab
 python -m examples.revision_lab
+python -m examples.publication_lab
 ```
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE).
