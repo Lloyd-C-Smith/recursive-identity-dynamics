@@ -2,3 +2,4 @@ include requirements.txt tests/__init__.py examples/agent_memory.py examples/mee
 recursive-include recursive_identity_dynamics *.py *.json
 include docs/research.md docs/commitments.md docs/adaptive.md docs/science.md docs/critical.md
 recursive-include tests/fixtures *.json
+include docs/viability.md

@@ -1,6 +1,6 @@
 # Recursive Identity Dynamics (RID)
 
-## 4.1 — The Critical Observer
+## 4.2 — The Viable Self
 
 **An observer must learn not only how its world behaves, but also what its evidence cannot establish.**
 
@@ -8,7 +8,13 @@ RID is an embeddable Python engine for persistent identity, adaptive self-models
 
 The scientific ambition is operational objectivity: separate what changes under observation or intervention from what remains supported across every admissible description. The implementation makes that ambition testable within explicit, bounded models. It is not a claim that consciousness creates reality, a derivation of new physical laws, or an autonomous scientist.
 
-## What's new in 4.1?
+## What's new in 4.2?
+
+Discover survival-relevant internal states from controlled transition counts, plan under a finite lifetime resource budget, and quantify the limits of the learned abstraction using independent validation data. The new dependency-free `rid_identity.viability` module exposes `fit_self_model`, `survival_plan` and `audit_self_model`. The host still defines failure, supplies measured state labels and actions, and approves execution. The model is finite and Markovian; its statistical guarantees are conditional on independent holdout evidence.
+
+[Viable Self guide](docs/viability.md) · [Regression examples](tests/test_viability.py)
+
+## Retained 4.1 capabilities
 
 | Capability | The Critical Observer |
 | --- | --- |
