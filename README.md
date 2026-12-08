@@ -96,6 +96,8 @@ The [anonymous structural-role benchmark](docs/anonymous_roles.md) tests distrib
 
 The [operational agency and matched-memory benchmark](docs/agency_memory.md) searches compact action-effect representations and checks recoding and ablation controls. It distinguishes task-relevant information from an inferred self.
 
+The [relational continuity benchmark](docs/relational_continuity.md) distinguishes invariant snapshot structure from measured temporal transport under local binary recodings. It is a research control, not an identity criterion.
+
 ## Existing scientific and adaptive tools
 
 The previous engine remains available for applications requiring persistent commitments, quantitative prediction, calibrated inference, bounded experimental design or viability planning. These are optional tools, not assumptions of the new entry point.
@@ -127,6 +129,7 @@ python -m examples.epistemic_lab
 python -m examples.perspective_lab
 python -m examples.anonymous_roles_lab
 python -m examples.agency_memory_lab
+python -m examples.relational_continuity_lab
 ```
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE).
