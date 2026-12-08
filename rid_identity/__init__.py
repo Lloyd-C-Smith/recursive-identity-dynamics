@@ -8,6 +8,7 @@ from .relational import Engine, operation_roles, reflexive_predictions
 from .grammar import Grammar, GrammarLimit, discover_grammar
 from .memory import MemoryDiscovery, MemoryLimit, PredictiveMachine, discover_memory
 from .boundaries import BoundaryLimit, discover_boundaries
+from .revision import Diagnosis, RevisionRun, RevisionStep, diagnose, learn_reset
 from .identity import Identity, Snapshot
 from .adaptive import AdaptiveSelf
 from .science import Scientist
@@ -18,6 +19,7 @@ __all__ = [
     "Grammar", "GrammarLimit", "discover_grammar",
     "MemoryDiscovery", "MemoryLimit", "PredictiveMachine", "discover_memory",
     "BoundaryLimit", "discover_boundaries",
+    "Diagnosis", "RevisionRun", "RevisionStep", "diagnose", "learn_reset",
     "Scientist", "AdaptiveSelf", "Change", "Commitment", "CommitmentExistsError", "Decision", "EventConflictError", "Evidence",
     "Experience", "Explanation", "Identity", "IdentityError", "InvalidTransitionError",
     "Reflection", "SelfEvent", "SelfModel", "SelfProfile", "Snapshot", "UnknownCommitmentError",
