@@ -98,6 +98,8 @@ The [operational agency and matched-memory benchmark](docs/agency_memory.md) sea
 
 The [relational continuity benchmark](docs/relational_continuity.md) distinguishes invariant snapshot structure from measured temporal transport under local binary recodings. It is a research control, not an identity criterion.
 
+The [mutable interpretation benchmark](docs/mutable_interpretation.md) compares changing symbolic codebooks with immutable transition laws and tests whether their hidden modifications can be identified. It is a research control, not a new runtime feature.
+
 ## Existing scientific and adaptive tools
 
 The previous engine remains available for applications requiring persistent commitments, quantitative prediction, calibrated inference, bounded experimental design or viability planning. These are optional tools, not assumptions of the new entry point.
@@ -130,6 +132,7 @@ python -m examples.perspective_lab
 python -m examples.anonymous_roles_lab
 python -m examples.agency_memory_lab
 python -m examples.relational_continuity_lab
+python -m examples.mutable_interpretation_lab
 ```
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE).

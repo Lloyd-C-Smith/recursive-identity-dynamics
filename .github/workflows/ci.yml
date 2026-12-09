@@ -55,6 +55,8 @@ jobs:
         run: python -m examples.agency_memory_lab
       - name: Relational continuity benchmark
         run: python -m examples.relational_continuity_lab
+      - name: Mutable interpretation benchmark
+        run: python -m examples.mutable_interpretation_lab
       - name: Scientific self example
         run: python -m examples.scientific_self
       - name: Critical observer example
