@@ -100,6 +100,8 @@ The [relational continuity benchmark](docs/relational_continuity.md) distinguish
 
 The [mutable interpretation benchmark](docs/mutable_interpretation.md) compares changing symbolic codebooks with immutable transition laws and tests whether their hidden modifications can be identified. It is a research control, not a new runtime feature.
 
+The [interpretation scaling benchmark](docs/interpretation_scaling.md) compares explicit transition enumeration with two compact implementations and measures resource tradeoffs. It makes no claim of irreducible recursion.
+
 ## Existing scientific and adaptive tools
 
 The previous engine remains available for applications requiring persistent commitments, quantitative prediction, calibrated inference, bounded experimental design or viability planning. These are optional tools, not assumptions of the new entry point.
@@ -133,6 +135,7 @@ python -m examples.anonymous_roles_lab
 python -m examples.agency_memory_lab
 python -m examples.relational_continuity_lab
 python -m examples.mutable_interpretation_lab
+python -m examples.interpretation_scaling_lab
 ```
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE).
