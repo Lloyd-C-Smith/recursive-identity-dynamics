@@ -1,92 +1,120 @@
 # RID — Recursive Identity Dynamics
 
-**A substrate-neutral computational research engine for the emergence of relational structure and observer-like organisation.**
+**What is an observer, if the observer is not a primitive?**
 
-RID investigates what can be derived about a system from its interactions, evidence and constraints, without assuming a privileged self, identity token, persona or intrinsic objective. It is an embeddable Python library and reproducible experimental testbed, not an autonomous observer or a theory of consciousness.
+RID is a computational research programme investigating whether the distinction between an observer and the relations it encounters can be derived from a common causal substrate. It starts with interacting processes, finite information and transformation laws, rather than an assigned self.
 
-The research question is whether observer-like organisation and the relational structures it encounters can arise from a common causal substrate. The current package provides finite inference tools and controlled benchmarks; it does not yet implement a unified causal dynamics runtime or establish the proposed derivation.
+## The problem
 
-## Install
+Most descriptions begin by making a distinction: there is a system, an observer, an environment, an observable, a frame of reference. But what makes a collection of changing processes an individual? What makes a distinction available to that individual? What allows information to retain its operational significance when the organisation through which it is interpreted changes?
 
-Python 3.10 or later. No third-party runtime dependencies.
+A name, a persistent identifier or a privileged token is already an answer to a question we want to investigate. RID begins earlier.
 
-```sh
+The working hypothesis is that identity is not necessarily an invariant object but may be a continuity of causal organisation across transformations. An operational observer would then be a candidate organisation in which access to information, interpretation and the maintenance or revision of that organisation are causally interdependent. This is a research hypothesis, not a definition imposed on the substrate.
+
+A parallel question concerns the observed: what relational structure is accessible through finite local interactions? Can effective distance, causal order and invariants be recovered from interactions rather than assigned as geometric coordinates? RID investigates these questions together, using common models and explicit intervention controls.
+
+## Mathematical starting point
+
+Let a finite set of local processes carry states $x_i \in S$ and interact along a potential relation $E$. Each state determines an emission $e(x_i)$ and an offer $g(x_i)$. A potential relation becomes active when the two nonzero offers agree. A process receives only an unordered histogram $H_i$ of messages from its active neighbours.
+
+The current runtime implements the common local law
+
+$$x_i(t+1)=F(x_i(t),H_i(x(t)))$$
+
+for selected processes, with unselected states unchanged. The schedule, interaction support, alphabets and law are supplied. Vertex indices and the simulator's step counter are bookkeeping rather than information available to the processes. The active relation changes with the state.
+
+For maximum potential degree $D$, message alphabet size $Q$ and local state alphabet size $N$, the possible inboxes number
+
+$$|\mathcal H|=\binom{D+Q}{Q},\qquad |S|=N.$$
+
+Fixed-length local-state and inbox indices therefore require $\lceil\log_2 N\rceil$ and $\lceil\log_2 |\mathcal H|\rceil$ bits respectively. These bounds make information constraints explicit rather than attributing an unlimited memory or world model to a process.
+
+Two properties follow directly: the dynamics are equivariant under consistent relabelling of vertices, and a matched initial intervention cannot propagate farther than one potential edge per snapshot update. These are properties of the model, not assumptions about the geometry of the physical world.
+
+To examine candidate organisation, RID perturbs one local state while holding the law and activation schedule fixed. If $x$ and $x'$ are the resulting trajectories, it measures
+
+$$\tau_{ij}=\min\{t:x_j(t)\ne x'_j(t)\}$$
+
+for an intervention at $i$, where absence of a detected difference within the horizon remains unknown. Repeated interventions define a context-specific directed response relation. Reciprocal groups, transport, latency, recovery and the information necessary for a response are measurable quantities; whether they yield a sufficient criterion of individuation is an open research question.
+
+The decisive distinction is between an organisation that can be described by an external investigator and an organisation whose access to and interpretation of information participates in its own dynamics.
+
+## Run RID
+
+Python 3.10 or later; no third-party runtime dependencies.
+
+~~~sh
 python -m pip install "git+https://github.com/Lloyd-C-Smith/recursive-identity-dynamics.git@main"
-```
+~~~
 
-## Quickstart
+~~~python
+from rid_identity import LocalLaw, World, matched_probe, response_graph
 
-```python
-from rid_identity import Engine, operation_roles, reflexive_predictions
+law = LocalLaw.compile(
+    states=2, messages=2, max_degree=2,
+    emit=lambda s: s,
+    offer=lambda s: 1,
+    update=lambda s, inbox: int(bool(s or inbox[1])),
+)
 
-with Engine(":memory:") as engine:
-    models = {
-        "preserving": {"ordinary": "a", "diagnose": "a"},
-        "reversing": {"ordinary": "a", "diagnose": "b"},
-    }
-    engine.observe("ordinary", "a")
-    print(engine.audit(models)["diagnostics"])  # ['diagnose']
+world = World(law, 4, ((0, 1), (1, 2), (2, 3)))
+probe = matched_probe(world, (0, 0, 0, 0), {0: 1}, 3)
 
-    # Independently obtained evidence supplied by the host.
-    engine.observe("diagnose", "b")
-    print(engine.audit(models)["compatible"])  # ['reversing']
-    print(engine.causal_report("lab")["identity"])  # not_determined
+print(probe.first_difference)   # (0, 1, 2, 3)
+print(response_graph(world, (0, 0, 0, 0), 3)["reciprocal_groups"])
+# ((0, 1, 2, 3),)
+~~~
 
-print(reflexive_predictions({"a": "b", "b": "a"}))
-# {'fixed_points': [], 'status': 'impossible'}
-```
+This is a calibrated signal-spread model. The same runtime can execute finite laws with changing active links, changing local decoding state, or asynchronous activation schedules. It provides immutable traces, matched counterfactual probes, explicit capacity bounds and exhaustive finite response analysis.
 
-Use a file path instead of `":memory:"` to retain evidence across sessions. A storage namespace is not an individual. A fixed point is not a self. A causal cycle is not consciousness.
+From a repository checkout, run the integrated constructed experiments:
 
-## Computational tools
+~~~sh
+python -m examples.causal_lab
+~~~
 
-| Module | Purpose |
+| Experiment | What it isolates |
 | --- | --- |
-| [Relational evidence](docs/relational.md) | Record observations and matched interventions, test supplied interpretations, compute exact symbolic roles and reflexive consistency |
-| [Grammar](docs/grammar.md) | Infer compositional equivalences across compatible finite transition models |
-| [Predictive memory](docs/memory.md) | Discover latent predictive states, retain ambiguity, choose diagnostic experiments |
-| [Candidate boundaries](docs/boundaries.md) | Enumerate product decompositions and compare intervention policies |
-| [Active revision](docs/revision.md) | Revise predictive states through bounded diagnostic experiments |
-| [Publication](docs/publication.md) | Audit predictions that participate in the processes they describe |
-| [Epistemic access](docs/epistemic.md) | Infer compatible information-access partitions and evaluate nested knowledge claims |
+| Gated repair | Link regeneration, recovery dependent on correct information, isolated and wrong-message controls |
+| Prospective interpretation | Retaining a cue about a future change in decoding; final-token-only and same-alphabet cue-blind controls |
+| Operational distance | Supplied support, active connectivity and measured intervention latency under different schedules |
+| Exhaustive local-law family | Search all 256 binary two-process laws and gate assignments for coupling-dependent repair |
 
-## Reproducible experiments
+These are intentionally small calibration cases. The roles, laws and potential graph are supplied; the question of spontaneous organisation under a broader independently justified law family remains to be tested.
 
-The standalone examples test specific hypotheses and include negative results and ordinary-computation controls. They are not additional runtime APIs.
+[Runtime specification, proofs, experiments and limits](docs/dynamics.md)
 
-| Benchmark | Question |
+## Scientific instrumentation
+
+RID also provides finite inference tools that operate on observations and matched interventions, without assuming a privileged identity. The causal runtime and these tools are complementary.
+
+| Module | Function |
 | --- | --- |
-| [Perspective](docs/perspective.md) | Can local operational channels be aligned with external observations? |
-| [Anonymous roles](docs/anonymous_roles.md) | What structural distinctions are locally accessible without a privileged node? |
-| [Agency and memory](docs/agency_memory.md) | What action-relevant information is necessary under matched memory constraints? |
-| [Relational continuity](docs/relational_continuity.md) | What survives local recoding and changing relations? |
-| [Mutable interpretation](docs/mutable_interpretation.md) | Can changing symbolic mappings be distinguished from a fixed transition law? |
-| [Interpretation scaling](docs/interpretation_scaling.md) | How do matched explicit and compact implementations compare in resource use? |
+| [Relational evidence](docs/relational.md) | Evidence ledger, intervention reports, exact symbolic symmetries, reflexive consistency |
+| [Grammar](docs/grammar.md) | Compositional equivalence across finite transition models |
+| [Predictive memory](docs/memory.md) | Hidden-state discovery and observational ambiguity |
+| [Candidate boundaries](docs/boundaries.md) | Product decompositions and intervention policies |
+| [Active revision](docs/revision.md) | Bounded model discrimination and revision |
+| [Publication](docs/publication.md) | Predictions that participate in the dynamics they describe |
+| [Epistemic access](docs/epistemic.md) | Compatible access partitions and nested knowledge |
 
-## Research contract
+The accompanying reproducible [perspective](docs/perspective.md), [anonymous-role](docs/anonymous_roles.md), [agency-memory](docs/agency_memory.md), [continuity](docs/relational_continuity.md), [mutable-interpretation](docs/mutable_interpretation.md) and [scaling](docs/interpretation_scaling.md) benchmarks preserve both successful constructions and counterexamples. In particular, finite mutable symbolic rules can be represented by fixed transition laws on joint state. A stronger claim must survive equivalent ordinary implementations, matched capacity and appropriate interventions.
 
-The current inference engine receives host-supplied evidence, model families and admissible interventions. It exposes ambiguity, missing evidence and contradictions rather than silently selecting an interpretation. Structural roles, reciprocity, persistent registers and predictive states do not establish a self. A changing interpreter may be behaviourally equivalent to an ordinary fixed-law machine. Software regression tests do not validate a physical or philosophical theory.
+## Research direction
 
-The next research direction is a shared causal runtime with explicit locality and finite resources, endogenous organisation and information channels, changing observation-to-action relations, and intervention-based comparisons against capacity-matched ordinary controllers. Candidate observer properties should be measured, not assigned. This is a research objective, not an implemented capability or demonstrated necessity.
+The objective is not to add an observer abstraction to a simulator. It is to investigate whether operational observer-like organisation can be selected by constraints of the dynamics themselves.
+
+The next stages are to derive or independently justify the local law families, measure organisation without externally assigned functional roles, test continuity through structural change, compare alternative resource-matched realisations, and investigate the relation between operational access and effective geometry. A unified derivation would have to establish these connections rather than assume them.
 
 ## Development
 
-```sh
+~~~sh
 python -m pip install .
 python -m unittest discover -v
-python -m examples.relational_lab
-python -m examples.grammar_lab
-python -m examples.memory_lab
-python -m examples.boundary_lab
-python -m examples.revision_lab
-python -m examples.publication_lab
-python -m examples.epistemic_lab
-python -m examples.perspective_lab
-python -m examples.anonymous_roles_lab
-python -m examples.agency_memory_lab
-python -m examples.relational_continuity_lab
-python -m examples.mutable_interpretation_lab
-python -m examples.interpretation_scaling_lab
-```
+python -m examples.causal_lab
+~~~
+
+The CI workflow also executes the individual inference and research benchmarks. See the linked specifications for exact assumptions, scope and experimental procedures.
 
 Created by **Lloyd Christopher Smith**. [MIT licence](LICENSE).

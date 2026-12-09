@@ -7,7 +7,10 @@ from .revision import Diagnosis, RevisionRun, RevisionStep, diagnose, learn_rese
 from .publication import PublicationAudit, PublicationRow, audit_publication, investigate_publication
 from .epistemic import AccessAudit, AccessLimit, infer_access
 
+from .dynamics import LocalLaw, World, Trace, Probe, matched_probe, response_graph
+
 __all__ = [
+    "LocalLaw", "World", "Trace", "Probe", "matched_probe", "response_graph",
     "Engine", "operation_roles", "reflexive_predictions",
     "Grammar", "GrammarLimit", "discover_grammar",
     "MemoryDiscovery", "MemoryLimit", "PredictiveMachine", "discover_memory",
