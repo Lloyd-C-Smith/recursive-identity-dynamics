@@ -1,6 +1,6 @@
 # Predictive state discovery
 
-RID 5.2 adds exact bounded discovery of latent predictive states from reset histories, with no supplied hidden-state alphabet or transition table. This is a small deterministic Moore-machine learner, not a general discovery of physical variables or meanings.
+RID adds exact bounded discovery of latent predictive states from reset histories, with no supplied hidden-state alphabet or transition table. This is a small deterministic Moore-machine learner, not a general discovery of physical variables or meanings.
 
 ```python
 from rid_identity import discover_memory

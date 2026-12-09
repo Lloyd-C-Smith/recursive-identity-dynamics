@@ -1,6 +1,6 @@
 # Exact candidate boundary discovery
 
-RID 5.3 searches for two-factor product decompositions of small deterministic transition systems. It assigns no self, spatial geometry or physical system boundary.
+RID searches for two-factor product decompositions of small deterministic transition systems. It assigns no self, spatial geometry or physical system boundary.
 
 ```python
 from rid_identity import discover_boundaries

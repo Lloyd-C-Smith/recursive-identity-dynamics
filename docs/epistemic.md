@@ -1,6 +1,6 @@
 # Higher-order information audit
 
-RID 5.6 introduces bounded partition-based epistemic inference. No privileged process is designated the self.
+RID introduces bounded partition-based epistemic inference. No privileged process is designated the self.
 
 ```python
 from rid_identity import infer_access

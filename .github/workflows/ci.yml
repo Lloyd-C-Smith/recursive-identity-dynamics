@@ -30,36 +30,32 @@ jobs:
       - name: Installed-package smoke test
         working-directory: ${{ runner.temp }}
         run: |
-          python -c "from importlib.metadata import distribution; from importlib.util import find_spec; from rid_identity import Engine, Identity, operation_roles, reflexive_predictions; from rid_identity.viability import fit_self_model; d = distribution('recursive-identity-dynamics'); assert not d.requires; assert any(str(p) == 'rid_identity/py.typed' for p in d.files); assert find_spec('rid_v2') is None; e = Engine(); assert e.history() == []; e.close(); i = Identity(':memory:', 'smoke'); assert i.self_model.profile() is None; i.close(); assert reflexive_predictions({'a':'b','b':'a'})['status'] == 'impossible'"
+          python -c "from importlib.metadata import distribution; from importlib.util import find_spec; import rid_identity; from rid_identity import Engine, operation_roles, reflexive_predictions; d = distribution('recursive-identity-dynamics'); assert not d.requires; assert any(str(p) == 'rid_identity/py.typed' for p in d.files); assert find_spec('rid_identity.selfhood') is None; assert find_spec('rid_identity.identity') is None; assert not hasattr(rid_identity, 'SelfModel'); assert not hasattr(rid_identity, 'Identity'); e = Engine(); assert e.history() == []; e.close(); assert reflexive_predictions({'a':'b','b':'a'})['status'] == 'impossible'"
       - name: Full regression suite
         run: python -m unittest discover -v
-      - name: Relational engine example
+      - name: relational benchmark
         run: python -m examples.relational_lab
-      - name: Grammar discovery example
+      - name: grammar benchmark
         run: python -m examples.grammar_lab
-      - name: Predictive state discovery example
+      - name: memory benchmark
         run: python -m examples.memory_lab
-      - name: Candidate boundary discovery example
+      - name: boundary benchmark
         run: python -m examples.boundary_lab
-      - name: Active model revision example
+      - name: revision benchmark
         run: python -m examples.revision_lab
-      - name: Publication audit example
+      - name: publication benchmark
         run: python -m examples.publication_lab
-      - name: Higher-order information audit example
+      - name: epistemic benchmark
         run: python -m examples.epistemic_lab
-      - name: Integrated perspective benchmark
+      - name: perspective benchmark
         run: python -m examples.perspective_lab
-      - name: Anonymous structural role benchmark
+      - name: anonymous roles benchmark
         run: python -m examples.anonymous_roles_lab
-      - name: Matched-memory agency benchmark
+      - name: agency memory benchmark
         run: python -m examples.agency_memory_lab
-      - name: Relational continuity benchmark
+      - name: relational continuity benchmark
         run: python -m examples.relational_continuity_lab
-      - name: Mutable interpretation benchmark
+      - name: mutable interpretation benchmark
         run: python -m examples.mutable_interpretation_lab
-      - name: Interpretation scaling benchmark
+      - name: interpretation scaling benchmark
         run: python -m examples.interpretation_scaling_lab
-      - name: Scientific self example
-        run: python -m examples.scientific_self
-      - name: Critical observer example
-        run: python -m examples.critical_observer

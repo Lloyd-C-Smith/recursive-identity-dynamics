@@ -1,6 +1,6 @@
 # Relational engine
 
-RID 5.0 introduces a separate, substrate-neutral experimental interface. It does not require a configured agent, persona, objective or self-token. The host supplies the mathematical descriptions and evidence; the engine analyses them. It is not a theory of consciousness.
+RID provides a substrate-neutral experimental interface. It does not require a configured agent, persona, objective or self-token. The host supplies the mathematical descriptions and evidence; the engine analyses them. It is not a theory of consciousness.
 
 ## Ledger and provenance
 
@@ -45,7 +45,3 @@ Results are invariant up to relabelling. The algorithm is factorial in the numbe
 - No biological substrate or external sensory world is required by the API; physical and computational instantiation questions remain open.
 
 The runnable example uses deliberately constructed evidence and the regression tests include symmetry, contradiction, missing-evidence and persistence controls. They are software tests, not empirical validation of a theory of mind.
-
-## Migration
-
-Existing 4.x commitment, adaptive, scientific and viability tools remain available. Legacy profiles now require explicit formation and do not appear on a read or choice. Existing profiles are not erased. The relational ledger and old API histories are separate; neither is automatically translated into the other.

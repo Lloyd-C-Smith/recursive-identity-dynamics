@@ -1,6 +1,6 @@
 # Interventional publication audit
 
-RID 5.5 investigates predictions that become causal inputs to the processes they describe. It does not assume a metaphysical self.
+RID investigates predictions that become causal inputs to the processes they describe. It does not assume a metaphysical self.
 
 ```python
 from rid_identity import investigate_publication

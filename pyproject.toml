@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "recursive-identity-dynamics"
-version = "5.6.0"
-description = "Substrate-neutral relational evidence, symbolic structure and reflexive inference"
+version = "6.0.0a1"
+description = "Substrate-neutral relational evidence, predictive structure and reflexive inference"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
