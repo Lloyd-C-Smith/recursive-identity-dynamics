@@ -6,7 +6,7 @@ RID is a computational research programme investigating the emergence, transform
 
 The central question is whether an observer can be characterised independently of its particular physical implementation, through the historically conditioned relationships that determine its capacity to encounter, distinguish and interpret reality. RID investigates not merely how history changes a system, but how its interpretation of history changes the conditions of subsequent observation.
 
-**Experimental alpha 7.0.0a2.** The runtime and exact finite inference tools investigate operational capacity, recursive interpretation, resource-bounded grounding, self-constitution, causal inheritance, perspective, reciprocal integration and causal abstraction. They preserve ambiguity and counterexamples instead of declaring a unique observer. No result identifies phenomenal consciousness or establishes a unique subject boundary.
+**Experimental alpha 7.0.0a3.** The runtime and exact finite inference tools investigate operational capacity, recursive interpretation, resource-bounded grounding, self-constitution, causal inheritance, perspective, reciprocal integration and causal abstraction. They preserve ambiguity and counterexamples instead of declaring a unique observer. No result identifies phenomenal consciousness or establishes a unique subject boundary.
 
 ## The problem
 
@@ -143,11 +143,21 @@ Matched controls scramble and restore historical pairings, perturb records after
 
 This is a constructed ordinary adaptive controller with supplied wiring, clock, hypothesis family and maintenance rule. Occupation conservation is not a thermodynamic energy model. The channel comparison concerns the first readout, before maintenance feedback; it does not establish a new all-word capacity or select an observer.
 
+## Revision and repair
+
+The [Gate 15 experiment](docs/adaptive_access.md) connects ongoing operation to the availability of its own diagnostic records. A hidden change alters a useful coupling; feedback consists of recorded changes in the apparatus's reserve. A depleted or disconnected recorder cannot supply a fresh record. Repair consumes a reserve permit and a spare component, and all source packets and record cells are allocated for one finite lifetime.
+
+~~~sh
+python -m examples.adaptive_access_lab
+~~~
+
+The six matched policies include frozen behaviour, open-loop alternation, revision and different repair strategies. Counterexamples separate survival from learning, show when repair harms operation, and retain uncertainty about physical causes even after successful recovery. `RailExchange` provides native conservative transfers, preserving ready-permit inventories at each event. The result is relative to the supplied plant, record timing and policy family; it does not establish an optimal controller or derive an observer.
+
 ## Research direction
 
 The objective is not to add an observer abstraction to a simulator. It is to investigate whether operational observer-like organisation can be selected by constraints of the dynamics themselves.
 
-Locality, finite resources and maintenance dynamics remain candidates for independently constraining the intervention families and capacity signatures used by these abstractions. Gate 14 tests one link: recorded interactions can select future physical access under a fixed protocol. Its success criterion and hypothesis family remain supplied, and ordinary adaptive control reproduces its behaviour. The next discriminating question is how bounded organisations revise those interfaces under environmental change, and whether RID supplies distinct intervention predictions. Exactness and successful learning alone do not select a unique observer. Connections to effective geometry and phenomenology remain to be established.
+Locality, finite resources and maintenance dynamics remain candidates for independently constraining the intervention families and capacity signatures used by these abstractions. Gates 14 and 15 connect records to channel selection and resource-dependent maintenance of diagnostic access. Their task, hypothesis family and interface architecture remain supplied; ordinary adaptive control reproduces their behaviour. The remaining question is how organisations revise the hypothesis family or recording interface itself, and what distinct intervention predictions RID contributes. Exactness, survival and successful learning alone do not select a unique observer. Connections to effective geometry and phenomenology remain to be established.
 
 ## Development
 

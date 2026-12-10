@@ -8,7 +8,7 @@ from .publication import PublicationAudit, PublicationRow, audit_publication, in
 from .epistemic import AccessAudit, AccessLimit, infer_access
 
 from .dynamics import LocalLaw, World, Trace, Probe, matched_probe, response_graph
-from .routing import RailGate, RailCircuit, RailRun
+from .routing import RailGate, RailExchange, RailCircuit, RailRun
 
 from .capacity import compare_channels, capacity_quotient
 from .interpretation import affine_candidates, bind_history, sensor_accuracy, diagnose_tests, provenance_candidates, local_effect
@@ -18,7 +18,7 @@ from .perspective import sensorimotor_profile, shared_roles, temporal_access, hi
 from .abstraction import CausalQuotient, causal_quotient, minimal_abstractions, world_abstraction
 
 __all__ = [
-    "RailGate", "RailCircuit", "RailRun",
+    "RailGate", "RailExchange", "RailCircuit", "RailRun",
     "compare_channels",
     "capacity_quotient",
     "affine_candidates",

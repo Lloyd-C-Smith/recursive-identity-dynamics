@@ -3,7 +3,7 @@ from dataclasses import FrozenInstanceError
 from itertools import combinations, permutations, product
 import unittest
 
-from rid_identity.routing import RailCircuit, RailGate
+from rid_identity.routing import RailCircuit, RailExchange, RailGate
 
 
 def logical_run(bits, gates):
@@ -13,7 +13,11 @@ def logical_run(bits, gates):
         condition = 1
         for cell, value in gate.controls:
             condition *= int(state[cell] == value)
-        state[gate.target] ^= condition
+        if isinstance(gate, RailExchange):
+            if condition:
+                state[gate.left], state[gate.right] = state[gate.right], state[gate.left]
+        else:
+            state[gate.target] ^= condition
     return tuple(state)
 
 
@@ -27,6 +31,36 @@ def three_cell_gates():
 
 
 class RoutingTests(unittest.TestCase):
+    def test_all_three_cell_exchanges(self):
+        checks = 0
+        for left, right in permutations(range(3), 2):
+            control = next(c for c in range(3) if c not in (left, right))
+            for conditions in ((), ((control, 0),), ((control, 1),)):
+                exchange = RailExchange(left, right, conditions)
+                for bits in product((0, 1), repeat=3):
+                    run = RailCircuit(3, (exchange,)).run(bits)
+                    self.assertEqual(run.bits, logical_run(bits, (exchange,)))
+                    self.assertEqual(sum(run.bits), sum(bits))
+                    self.assertEqual(run.total_occupation, 4)
+                    self.assertEqual(run.fuel, ((0, 1),))
+                    self.assertEqual(RailCircuit(3, (exchange, exchange)).run(bits).bits, bits)
+                    checks += 1
+        self.assertEqual(checks, 144)
+
+    def test_mixed_primitive_program_prefixes(self):
+        events = (RailExchange(0, 1, ((2, 1),)), RailGate(2, ((0, 0),)),
+                  RailExchange(1, 2), RailGate(0, ((1, 1), (2, 0))),
+                  RailExchange(0, 2, ((1, 0),)))
+        circuit = RailCircuit(3, events)
+        for bits in product((0, 1), repeat=3):
+            for budget in range(len(events)+1):
+                run = circuit.run(bits, budget=budget)
+                self.assertEqual(run.bits, logical_run(bits, events[:budget]))
+                self.assertEqual(run.steps, budget)
+                self.assertEqual(run.total_occupation, circuit.allocated_cells)
+            final = circuit.run(bits).bits
+            self.assertEqual(RailCircuit(3, events[::-1]).run(final).bits, bits)
+
     def test_all_three_cell_gates(self):
         checks = 0
         for gate in three_cell_gates():
@@ -121,6 +155,12 @@ class RoutingTests(unittest.TestCase):
             lambda: RailGate(0, ((1, 1), (1, 0))),
             lambda: RailGate(0, ((1, 2),)),
             lambda: RailGate(0, ((1, 1), (2, 1), (3, 1))),
+            lambda: RailExchange(0, 0), lambda: RailExchange(-1, 0),
+            lambda: RailExchange(0, True),
+            lambda: RailExchange(0, 1, ((0, 1),)),
+            lambda: RailExchange(0, 1, ((2, 1), (3, 1))),
+            lambda: RailExchange(0, 1, ((2, 2),)),
+            lambda: RailCircuit(2, (RailExchange(0, 2),)),
             lambda: RailCircuit(0, ()),
             lambda: RailCircuit(2, (RailGate(2),)),
             lambda: RailCircuit(2, (lambda x: x,)),

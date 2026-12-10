@@ -89,6 +89,13 @@ family remain supplied, and an ordinary adaptive controller reproduces its
 behaviour. First-readout capacity is distinguished from the larger transcript
 including later maintenance feedback.
 
+The [Gate 15 revision and repair experiment](adaptive_access.md), added in
+7.0.0a3, makes local operational consequences and the availability of their
+records part of one finite circuit lifetime. It separates survival from useful
+adaptation, tests the cost of repairing a recorder, and preserves ambiguity about
+physical causes. Its one-bit hypothesis is updated within a supplied family;
+repair does not create a new hypothesis language or learning objective.
+
 Research objective: derive or independently justify accessible intervention and
 observation structures from locality, resources and maintenance. The remaining
 question includes how bounded organisations revise their own interfaces under

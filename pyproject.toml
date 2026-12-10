@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "recursive-identity-dynamics"
-version = "7.0.0a2"
+version = "7.0.0a3"
 description = "Finite causal dynamics, observational capacity and historical organisation research"
 readme = "README.md"
 requires-python = ">=3.10"

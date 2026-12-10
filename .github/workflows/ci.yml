@@ -63,3 +63,5 @@ jobs:
         run: python -m examples.causal_lab
       - name: Grounded historical routing benchmark
         run: python -m examples.grounded_routing_lab
+      - name: Adaptive access and repair benchmark
+        run: python -m examples.adaptive_access_lab
