@@ -2,7 +2,11 @@
 
 **What is an observer, if the observer is not a primitive?**
 
-RID is a computational research programme investigating whether the distinction between an observer and the relations it encounters can be derived from a common causal substrate. It starts with interacting processes, finite information and transformation laws, rather than an assigned self.
+RID is a computational research programme investigating the emergence, transformation and continuity of observational organisation from causal interactions. It starts with interacting processes, finite information and transformation laws rather than a privileged self or a prescribed observer boundary.
+
+The central question is whether an observer can be characterised independently of its particular physical implementation, through the historically conditioned relationships that determine its capacity to encounter, distinguish and interpret reality. RID investigates not merely how history changes a system, but how its interpretation of history changes the conditions of subsequent observation.
+
+**Experimental alpha 7.0.** The runtime and exact finite inference tools investigate operational capacity, recursive interpretation, resource-bounded grounding, self-constitution, causal inheritance, perspective, reciprocal integration and causal abstraction. They preserve ambiguity and counterexamples instead of declaring a unique observer. No result identifies phenomenal consciousness or establishes a unique subject boundary.
 
 ## The problem
 
@@ -101,11 +105,37 @@ RID also provides finite inference tools that operate on observations and matche
 
 The accompanying reproducible [perspective](docs/perspective.md), [anonymous-role](docs/anonymous_roles.md), [agency-memory](docs/agency_memory.md), [continuity](docs/relational_continuity.md), [mutable-interpretation](docs/mutable_interpretation.md) and [scaling](docs/interpretation_scaling.md) benchmarks preserve both successful constructions and counterexamples. In particular, finite mutable symbolic rules can be represented by fixed transition laws on joint state. A stronger claim must survive equivalent ordinary implementations, matched capacity and appropriate interventions.
 
+## Observer research: historically conditioned capacity
+
+The observation interface and admissible interventions define what a finite system can distinguish. RID now separates present capacity from the all-word profile of its possible future capacity transformations.
+
+| Module | Computational instrument |
+| --- | --- |
+| `capacity` | Compare deterministic channels; minimise prospective capacity profiles |
+| `interpretation` | Bind historical actions to outcomes, infer affine laws and provenance, compare sensors, diagnose under resource constraints |
+| `constitution` | Search four-bit history-feedback roles, test recurrent exercise, analyse neutral repair and survival |
+| `inheritance` | Test profile-preserving compression, recoverable historical subspaces, minimum supports and communication |
+| `perspective` | Compare compensated sensorimotor bindings, compatible local roles, temporal access and history retention |
+| `abstraction` | Construct exact intervention-preserving quotients, retain all minimal stable abstractions, connect them to `World` |
+
+For example, two equally informative deterministic sensors can expose incomparable distinctions. A complete reciprocal transformation can erase every initial selector distinction; a different external contrast can preserve two.
+
+~~~python
+from rid_identity import compare_channels, historical_transport, minimal_abstractions
+
+assert compare_channels((0, 0, 1, 1), (0, 1, 0, 1)) == "incomparable"
+assert historical_transport((2, 5, 2), (7, 7, 7)) == (3, 2, 1, 0)
+maps = tuple(tuple(x ^ a for x in range(4)) for a in (1, 2, 3))
+assert len(minimal_abstractions(4, maps)) == 3
+~~~
+
+[Mathematical specification, API examples, and research limits](docs/observer_organisation.md)
+
 ## Research direction
 
 The objective is not to add an observer abstraction to a simulator. It is to investigate whether operational observer-like organisation can be selected by constraints of the dynamics themselves.
 
-The next stages are to derive or independently justify the local law families, measure organisation without externally assigned functional roles, test continuity through structural change, compare alternative resource-matched realisations, and investigate the relation between operational access and effective geometry. A unified derivation would have to establish these connections rather than assume them.
+The next stage is to investigate whether locality, finite resources and maintenance dynamics can independently constrain the intervention families and capacity signatures used by these abstractions. Exactness alone does not select a unique observer. A simple controller is an admissible implementation, not proof or disproof of observerhood. A unified derivation must establish the relationships to effective geometry and phenomenology rather than assume them.
 
 ## Development
 
