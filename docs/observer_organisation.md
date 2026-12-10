@@ -80,4 +80,16 @@ The new suite includes independent exhaustive image-size/transport checks for al
 
 The models intentionally supply state spaces, intervention semantics, observations and costs. They are exploratory instruments using established finite-state minimisation, linear algebra, causal abstraction, active diagnosis, organisational closure and temporal reachability. They do not derive those primitives from fundamental physics or establish a necessary or sufficient condition for phenomenal consciousness. Ordinary implementations are valid witnesses where they instantiate the specified causal relationships.
 
-Next research objective: derive or independently justify accessible intervention and observation structures from locality, resources and maintenance, rather than supplying them to an abstraction after the fact.
+The [Gate 14 grounded-routing experiment](grounded_routing.md), added in 7.0.0a2,
+connects recorded action/outcome evidence to physically executed channel selection.
+A finite conservative circuit learns a candidate bank from its own records and
+controls future routes; matched corruptions, rescue, clamps, transplants and
+out-of-family changes audit this connection. Its task, wiring and hypothesis
+family remain supplied, and an ordinary adaptive controller reproduces its
+behaviour. First-readout capacity is distinguished from the larger transcript
+including later maintenance feedback.
+
+Research objective: derive or independently justify accessible intervention and
+observation structures from locality, resources and maintenance. The remaining
+question includes how bounded organisations revise their own interfaces under
+environmental change, and what distinct intervention predictions RID contributes.

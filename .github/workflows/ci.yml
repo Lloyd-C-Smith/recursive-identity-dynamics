@@ -61,3 +61,5 @@ jobs:
         run: python -m examples.interpretation_scaling_lab
       - name: Integrated causal runtime benchmarks
         run: python -m examples.causal_lab
+      - name: Grounded historical routing benchmark
+        run: python -m examples.grounded_routing_lab

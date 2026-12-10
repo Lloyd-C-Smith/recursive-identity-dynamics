@@ -6,7 +6,7 @@ RID is a computational research programme investigating the emergence, transform
 
 The central question is whether an observer can be characterised independently of its particular physical implementation, through the historically conditioned relationships that determine its capacity to encounter, distinguish and interpret reality. RID investigates not merely how history changes a system, but how its interpretation of history changes the conditions of subsequent observation.
 
-**Experimental alpha 7.0.** The runtime and exact finite inference tools investigate operational capacity, recursive interpretation, resource-bounded grounding, self-constitution, causal inheritance, perspective, reciprocal integration and causal abstraction. They preserve ambiguity and counterexamples instead of declaring a unique observer. No result identifies phenomenal consciousness or establishes a unique subject boundary.
+**Experimental alpha 7.0.0a2.** The runtime and exact finite inference tools investigate operational capacity, recursive interpretation, resource-bounded grounding, self-constitution, causal inheritance, perspective, reciprocal integration and causal abstraction. They preserve ambiguity and counterexamples instead of declaring a unique observer. No result identifies phenomenal consciousness or establishes a unique subject boundary.
 
 ## The problem
 
@@ -131,11 +131,23 @@ assert len(minimal_abstractions(4, maps)) == 3
 
 [Mathematical specification, API examples, and research limits](docs/observer_organisation.md)
 
+## Grounded historical routing
+
+The [Gate 14 benchmark](docs/grounded_routing.md) connects physical action/outcome records to future channel selection. A fixed dual-rail circuit records eight interactions, retains every compatible affine routing law, and uses the resulting hypothesis bank to operate a switch in four held-out contexts. The target and nuisance paths each expose one bit; their observation partitions are incomparable.
+
+~~~sh
+python -m examples.grounded_routing_lab
+~~~
+
+Matched controls scramble and restore historical pairings, perturb records after learning, clamp or transplant the learned state, and test ambiguous histories and a changed environment. The circuit accounts for initialized data and scratch cells, retained garbage and one execution token per scheduled event. `RailGate`, `RailCircuit` and `RailRun` provide the reusable execution layer.
+
+This is a constructed ordinary adaptive controller with supplied wiring, clock, hypothesis family and maintenance rule. Occupation conservation is not a thermodynamic energy model. The channel comparison concerns the first readout, before maintenance feedback; it does not establish a new all-word capacity or select an observer.
+
 ## Research direction
 
 The objective is not to add an observer abstraction to a simulator. It is to investigate whether operational observer-like organisation can be selected by constraints of the dynamics themselves.
 
-The next stage is to investigate whether locality, finite resources and maintenance dynamics can independently constrain the intervention families and capacity signatures used by these abstractions. Exactness alone does not select a unique observer. A simple controller is an admissible implementation, not proof or disproof of observerhood. A unified derivation must establish the relationships to effective geometry and phenomenology rather than assume them.
+Locality, finite resources and maintenance dynamics remain candidates for independently constraining the intervention families and capacity signatures used by these abstractions. Gate 14 tests one link: recorded interactions can select future physical access under a fixed protocol. Its success criterion and hypothesis family remain supplied, and ordinary adaptive control reproduces its behaviour. The next discriminating question is how bounded organisations revise those interfaces under environmental change, and whether RID supplies distinct intervention predictions. Exactness and successful learning alone do not select a unique observer. Connections to effective geometry and phenomenology remain to be established.
 
 ## Development
 
