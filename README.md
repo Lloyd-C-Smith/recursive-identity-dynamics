@@ -6,7 +6,7 @@ RID is a computational research programme investigating the emergence, transform
 
 The central question is whether an observer can be characterised independently of its particular physical implementation, through the historically conditioned relationships that determine its capacity to encounter, distinguish and interpret reality. RID investigates not merely how history changes a system, but how its interpretation of history changes the conditions of subsequent observation.
 
-**Experimental alpha 7.0.0a3.** The runtime and exact finite inference tools investigate operational capacity, recursive interpretation, resource-bounded grounding, self-constitution, causal inheritance, perspective, reciprocal integration and causal abstraction. They preserve ambiguity and counterexamples instead of declaring a unique observer. No result identifies phenomenal consciousness or establishes a unique subject boundary.
+**Experimental alpha 8.0.0a1.** The runtime and exact finite inference tools investigate operational capacity, recursive interpretation, resource-bounded grounding, self-constitution, causal inheritance, perspective, reciprocal integration and causal abstraction. They preserve ambiguity and counterexamples instead of declaring a unique observer. No result identifies phenomenal consciousness or establishes a unique subject boundary.
 
 ## The problem
 
@@ -152,6 +152,21 @@ python -m examples.adaptive_access_lab
 ~~~
 
 The six matched policies include frozen behaviour, open-loop alternation, revision and different repair strategies. Counterexamples separate survival from learning, show when repair harms operation, and retain uncertainty about physical causes even after successful recovery. `RailExchange` provides native conservative transfers, preserving ready-permit inventories at each event. The result is relative to the supplied plant, record timing and policy family; it does not establish an optimal controller or derive an observer.
+
+## Constructive observation and prospective recovery
+
+RID 8 adds a reusable, dependency-free reversible observation engine. It computes constructive binary readout spaces, synthesises partial or complete target functions, compiles shared-prefix reversible recording programs, constructs prospective reference conflict graphs, and searches support-separating adaptive diagnostic trees.
+
+~~~sh
+python -m examples.reversible_observation_lab
+python -m examples.reversible_observation_lab --full-audit
+~~~
+
+The benchmark rebuilds the mathematical manuscript v0.3 results without a stored decision-tree certificate. In the supplied seven-site conservative ring, 258 completed transformations have 720 distinct prospective profiles under known positional reorderings. The projected constructive rank is 1,041; each known schedule supports all 64 signed functions of the six labelled preparations, but only 16 functions are uniformly constructible without knowing the schedule. The 26 prospective conflicts form a two-colour graph. One additional binary diagnostic resolves each of the 80 specified ambiguous recovery contexts.
+
+The reconstructed trees identify the 720 schedules in at most ten terminal binary observations and their 258 labelled observational profiles in at most nine; both worst-case bounds are optimal by leaf counting. The shared-prefix compiler reduces mean counted complete-identification cost from 64,487.86 to 18,841.70 operations (70.78%). These are exact finite-model results, not universal hardware efficiency or a derivation of observerhood. The model family, readout, preparation semantics, reconfiguration and rollback are supplied. Resource costs and independent recorder noise are kept separate from binary-depth optimality.
+
+[API, mathematical assumptions, reconstruction algorithms and reproduction instructions](docs/reversible_observation.md)
 
 ## Research direction
 

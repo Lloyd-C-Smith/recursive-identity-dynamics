@@ -65,3 +65,5 @@ jobs:
         run: python -m examples.grounded_routing_lab
       - name: Adaptive access and repair benchmark
         run: python -m examples.adaptive_access_lab
+      - name: Constructive observation and prospective recovery benchmark
+        run: python -m examples.reversible_observation_lab

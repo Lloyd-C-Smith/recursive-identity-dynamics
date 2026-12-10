@@ -17,7 +17,14 @@ from .inheritance import preserves_profile, recoverable, recovery_supports, comm
 from .perspective import sensorimotor_profile, shared_roles, temporal_access, historical_transport
 from .abstraction import CausalQuotient, causal_quotient, minimal_abstractions, world_abstraction
 
+from .constructive import ReversibleObservation, ConstructiveSpace, SynthesisLimit, space_from_words, parity_error, path_reliability
+from .prospective import prospective_profiles, preserves_equivalence, historical_conflicts, minimum_reference
+from .diagnostics import Diagnostic, DiagnosticTree, support_components, build_diagnostic_tree, compile_diagnostic
+
 __all__ = [
+    "ReversibleObservation", "ConstructiveSpace", "SynthesisLimit", "space_from_words", "parity_error", "path_reliability",
+    "prospective_profiles", "preserves_equivalence", "historical_conflicts", "minimum_reference",
+    "Diagnostic", "DiagnosticTree", "support_components", "build_diagnostic_tree", "compile_diagnostic",
     "RailGate", "RailExchange", "RailCircuit", "RailRun",
     "compare_channels",
     "capacity_quotient",
