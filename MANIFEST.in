@@ -1,5 +1,0 @@
-include LICENSE README.md
-recursive-include rid_identity *.py py.typed
-recursive-include docs *.md
-recursive-include examples *.py
-recursive-include tests *.py *.json
