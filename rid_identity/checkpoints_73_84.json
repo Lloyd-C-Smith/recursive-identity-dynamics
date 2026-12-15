@@ -1,0 +1,104 @@
+{
+  "73": {
+    "shape": [7, 11],
+    "pair": [1, 1],
+    "positive": [1, 4, 8, 26, 39, 68],
+    "inert": [],
+    "start": 0,
+    "events_sha256": "d3841168023bcc4bc904dbbc594ea58b2c7da46725b94652e6baf372dcd3bb3e",
+    "final": "bccc4dfc57085a4af8122b9164f19307ff995a44bc62c52ee510991e146a1f4f"
+  },
+  "74": {
+    "shape": [7, 9],
+    "pair": [-1, -1],
+    "positive": [9, 22, 25, 26, 28, 39, 53, 55, 56],
+    "inert": [],
+    "start": 0,
+    "events_sha256": "d19add6f9e8bc5c2ad0ed6d751daa2992bee6dd5e75b2486dbc13a4d42460e9d",
+    "final": "1751adca81fca8d801741a218523985473d0209ec4dcf837f97a00f94b1a2fef"
+  },
+  "75": {
+    "shape": [5, 9],
+    "pair": [1, 1],
+    "positive": [0, 1, 3, 5, 6, 9, 12, 13, 14, 15, 16, 18, 23, 28, 30, 33, 36, 37, 38, 40, 41, 42, 43],
+    "inert": [42],
+    "start": 0,
+    "events_sha256": "658c3215fa9b18052716e8229436f02828abcb6a248daf8c25000b5061a0425e",
+    "final": "477b9ce6f01b31e19002f7f31c1f92f9b857a7b797589a1983b0b0e785b2b5b2"
+  },
+  "76": {
+    "shape": [7, 9],
+    "pair": [-1, -1],
+    "positive": [7, 22, 30, 35, 41, 62],
+    "inert": [],
+    "start": 0,
+    "events_sha256": "c9a294a2d97a575ddfb146795b4ef775c2734ce3d5003a18a4f0bf96fc13c5a2",
+    "final": "52073e4c669b1123975d1a41243c459cd0572108445f25ec75aef413256908e8"
+  },
+  "77": {
+    "shape": [5, 27],
+    "tracks": {"A+1": [0], "B+1": [0], "D+1": [0, 29, 32, 39, 49, 58, 61, 68, 78, 114, 117, 124, 134], "N": [0, 29, 61, 90, 114, 117, 124, 134], "U": [25, 50, 52, 73, 75, 77, 100, 102, 127], "I": [32, 39, 49, 58, 68, 78], "D-1": [90], "K": [114, 117, 124, 134]},
+    "start": 0,
+    "events_sha256": "86caf224e2ef4f00d8389eeecb10e36a3ce44f94a42fb239fe101a59c2e007df",
+    "final": "0ed69701fc8398fc1e1f6a145f71e7fbc86c9b1932368d6867794a2709fd3038"
+  },
+  "78": {
+    "shape": [3, 5],
+    "tracks": {"A+1": [0], "B+1": [0], "D+1": [0, 7, 8], "N": [0, 7, 8, 9], "U": [1, 3, 8, 9], "D-1": [9]},
+    "start": 120,
+    "events_sha256": "f1cf4a5ddc7df71efe179a490508223961dd9d44becd707a2a0748321b3003e0",
+    "final": "6e686f70a233a450c77ddb11aefe63d31819ed4d99b7932b380bc2554a98d64f"
+  },
+  "79": {
+    "shape": [3, 11],
+    "tracks": {"A+1": [0], "B+1": [0], "D+1": [0, 13, 14, 19, 20], "N": [0, 12, 13, 14, 19, 20], "U": [1, 5, 9, 10, 17, 20], "D-1": [12]},
+    "start": 1100,
+    "events_sha256": "42551464c40f208f5a6d487b2f5acfffd62f705af8de29225183e6ec1017d9d3",
+    "final": "324f6dfeb3af2a0441698e221472bdae1469f3b939adde3b600bd57f7ed04f25"
+  },
+  "80": {
+    "shape": [5, 13],
+    "pair": [-1, -1],
+    "positive": [43, 58, 62, 63],
+    "inert": [],
+    "start": 0,
+    "events_sha256": "827fb7d8f5653416201f368734f972b5a8ce60b43ad6adad334019368a038e5d",
+    "final": "99a1ff3c2f4036b5ab9a51a4088c25eb2382ee574e09415967399229fbfe3d08"
+  },
+  "81": {
+    "shape": [5, 13],
+    "pair": [-1, -1],
+    "positive": [27, 42, 54, 58],
+    "inert": [],
+    "start": 0,
+    "events_sha256": "2009587422ff0e22eba549eaa3712050c88047a3686bcfacb01ad16b710b293d",
+    "final": "2edde27cc621caf35c86a0a991601572e081995aa4d8d2f4682937559638525f"
+  },
+  "82": {
+    "shape": [5, 17],
+    "pair": [-1, -1],
+    "positive": [9, 28, 35, 40, 59, 63],
+    "inert": [],
+    "start": 64,
+    "events_sha256": "42a125c7ebf80b43ff854489deec6afd492e0ed3e36f8984af0ad26b53da3aa4",
+    "final": "d2e7f387a379686aa376c135f64c915fea1b14ce86ec8adc25ad8ff4b7e2bc85"
+  },
+  "83": {
+    "shape": [5, 13],
+    "pair": [1, -1],
+    "positive": [1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 15, 16, 17, 18, 22, 23, 24, 25, 26, 28, 30, 31, 32, 36, 39, 41, 46, 49, 51, 53, 56, 57, 58, 61, 62, 63],
+    "inert": [],
+    "start": 320,
+    "events_sha256": "a3eb6d5a63b2563e856e77b2ae73fb3ad9924f5a69f3bfe671768a67bd0a712f",
+    "final": "b5ee9028748a777e0b8b0273f8af52f802136601929176fe5a4afbab97062dfa"
+  },
+  "84": {
+    "shape": [3, 3],
+    "pair": [-1, -1],
+    "positive": [0, 7],
+    "inert": [5],
+    "start": 0,
+    "events_sha256": "467e5502dbc912bc522daf66a97e4c5e11d0ac260247ce0a6df9d69cd09876cd",
+    "final": "980658a6176da2e51a68cb498d5fba236218d2079e22f980976b8092551039be"
+  }
+}

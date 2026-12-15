@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recursive-identity-dynamics"
+version = "11.0.0a2"
+description = "A computational framework for studying the emergence of observers, individuality and agency in physical systems."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Lloyd Christopher Smith"}]
+dependencies = []
+
+[project.scripts]
+rid = "rid_identity.cli:main"
+
+[project.urls]
+Documentation = "https://github.com/Lloyd-C-Smith/recursive-identity-dynamics/blob/main/docs/research.md"
+Repository = "https://github.com/Lloyd-C-Smith/recursive-identity-dynamics"
+
+[tool.setuptools]
+packages = ["rid_identity"]
+
+[tool.setuptools.package-data]
+rid_identity = ["py.typed", "*.gz", "*.json", "report.html"]

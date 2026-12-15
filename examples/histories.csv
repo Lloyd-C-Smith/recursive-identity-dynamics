@@ -1,0 +1,9 @@
+history,probe,depth,response
+ABC,read A,0,hit
+BAC,read A,0,hit
+ABC,read B,0,hit
+BAC,read B,0,hit
+ABC,insert D then read A,1,miss
+BAC,insert D then read A,1,hit
+ABC,insert D then read B,1,hit
+BAC,insert D then read B,1,miss

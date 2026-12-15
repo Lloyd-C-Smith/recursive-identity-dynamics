@@ -1,0 +1,101 @@
+name: RID regression suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build source distribution and wheel
+        run: |
+          python -m pip install build
+          python -m build
+      - name: Install wheel built from source distribution
+        run: |
+          python -m pip install --no-deps dist/*.whl
+          python -m pip check
+      - name: Installed-package smoke test
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -c "from importlib.metadata import distribution; from importlib.util import find_spec; import rid_identity; from rid_identity import Engine, LocalLaw, World, operation_roles, reflexive_predictions; d = distribution('recursive-identity-dynamics'); assert not d.requires; assert any(str(p) == 'rid_identity/py.typed' for p in d.files); assert find_spec('rid_identity.selfhood') is None; assert find_spec('rid_identity.identity') is None; assert not hasattr(rid_identity, 'SelfModel'); assert not hasattr(rid_identity, 'Identity'); e = Engine(); assert e.history() == []; e.close(); law = LocalLaw.compile(states=1, messages=1, max_degree=0, emit=lambda s: 0, offer=lambda s: 1, update=lambda s,h: 0); assert World(law,1,()).step((0,)) == (0,); assert reflexive_predictions({'a':'b','b':'a'})['status'] == 'impossible'"
+      - name: Full regression suite
+        run: python -m unittest discover -v
+      - name: relational benchmark
+        run: python -m examples.relational_lab
+      - name: grammar benchmark
+        run: python -m examples.grammar_lab
+      - name: memory benchmark
+        run: python -m examples.memory_lab
+      - name: boundary benchmark
+        run: python -m examples.boundary_lab
+      - name: revision benchmark
+        run: python -m examples.revision_lab
+      - name: publication benchmark
+        run: python -m examples.publication_lab
+      - name: epistemic benchmark
+        run: python -m examples.epistemic_lab
+      - name: perspective benchmark
+        run: python -m examples.perspective_lab
+      - name: anonymous roles benchmark
+        run: python -m examples.anonymous_roles_lab
+      - name: agency memory benchmark
+        run: python -m examples.agency_memory_lab
+      - name: relational continuity benchmark
+        run: python -m examples.relational_continuity_lab
+      - name: mutable interpretation benchmark
+        run: python -m examples.mutable_interpretation_lab
+      - name: interpretation scaling benchmark
+        run: python -m examples.interpretation_scaling_lab
+      - name: Integrated causal runtime benchmarks
+        run: python -m examples.causal_lab
+      - name: Grounded historical routing benchmark
+        run: python -m examples.grounded_routing_lab
+      - name: Adaptive access and repair benchmark
+        run: python -m examples.adaptive_access_lab
+      - name: Constructive observation and prospective recovery benchmark
+        run: python -m examples.reversible_observation_lab
+      - name: Installed particle and reconstruction engines
+        working-directory: ${{ runner.temp }}
+        run: |
+          python - <<'PY'
+          import rid_identity as rid
+          field = rid.countercurrent.stock(range(-1, 2), range(-2, 3))
+          assert rid.countercurrent.inverse(rid.countercurrent.step(field)) == field
+          assert rid.continuation_counts([{0, 1}, {0, 1}], 2).bijections == 2
+          model = rid.ReconstructionEnsemble()
+          active, fixed = model.profile(), model.precommitted([1] * 8)
+          assert active.mean > fixed.mean and active.complete < fixed.complete
+          PY
+      - name: Historical access, turnover and individuation
+        run: |
+          python -m examples.historical_access_lab
+          python -m examples.material_turnover_lab
+          python -m examples.individuation_lab
+      - name: Relational transfer and retention
+        run: |
+          python -m examples.relational_transfer_lab
+          python -m examples.retention_lab
+      - name: Reconstruction, competition and closed-world tests
+        run: |
+          python -m examples.reconstruction_competition_lab --full-audit
+          python -m examples.recursive_reconstruction_lab --full-audit
+          python -m examples.closed_reception_lab

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>RID · Observation lab</title>
+<style>
+:root{--paper:#f7f6f0;--ink:#102e30;--teal:#006b5b;--rule:#ccd5cb;--mint:#a6edd1;--gold:#f2bd68;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:0 32px 46px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:24px 0 20px;border-bottom:1px solid var(--rule)}
+.logo{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:760}
+svg{color:var(--teal)}
+.tag,th,.small{font:600 12px/1.45 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+h1,h2,p{margin:0}
+h1,h2,.big{font-family:Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.034em}
+h1{font-size:clamp(2.4rem,5.3vw,4rem);margin:30px 0 22px}
+h2{font-size:29px}
+button,select{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--rule);border-radius:7px;background:transparent;padding:9px 15px}
+button:hover,select:hover{border-color:var(--teal)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #dc803c;outline-offset:3px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+nav button{font-size:15px;font-weight:600;padding:8px 16px;border-radius:50px}
+nav button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+#intro{max-width:760px;font-size:16px;color:#355658}
+.intro{margin-bottom:20px;gap:20px}
+#toggle{display:flex;align-items:center;gap:9px;font:600 14px system-ui;cursor:pointer;color:var(--teal)}
+#toggle[hidden]{display:none}
+input[type=checkbox]{accent-color:var(--teal);width:19px;height:19px;flex-shrink:0;margin:0}
+#edited{font-size:13px;color:var(--mint);margin-top:8px}
+#edited:empty{display:none}
+.chart{display:grid;grid-template-columns:1fr 1.5fr;gap:32px;margin-bottom:27px;background:var(--ink);color:#fbfcf5;border-radius:16px;padding:24px 30px}
+.stat{align-self:center}
+.stat .tag{color:var(--mint)}
+.big{font-size:62px;display:block;margin:4px 0}
+#size,.hint{color:#c2d8d6;font-size:14px}
+#bars{display:flex;gap:5px;overflow:auto;padding:6px 4px}
+.bar{display:flex;flex:1;align-items:center;justify-content:end;flex-direction:column;border:1px solid transparent;min-width:55px;border-radius:6px;padding:6px;gap:6px}
+.bar[aria-pressed=true]{background:#23484a;border-color:#56817f}
+.bar:hover{background:#2c5051}
+.bar i{width:75%;max-width:110px;min-height:4px;background:var(--mint);border-radius:3px}
+.bar[aria-pressed=true] i{background:var(--gold)}
+.bar span,.bar strong{font:600 14px var(--mono)}
+.bar span{color:#d4e9e6}
+.chart .hint{text-align:center}
+.panel{display:grid;grid-template-columns:1fr 1.2fr;gap:26px;border-bottom:1px solid var(--rule);padding-bottom:24px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}
+label{min-width:0;display:grid;gap:7px;font-weight:600;color:#436364;font-size:13px}
+select{width:100%;min-width:0;background:#fffefa;padding:10px;font:500 15px var(--mono);color:var(--ink)}
+#finding{background:#e2efe7;border-radius:12px;padding:18px 22px;color:#174e41;overflow-wrap:anywhere;align-content:center}
+#finding.same{background:#ebe9e3;color:#4f5754}
+#outcome{font-size:19px;font-weight:650;margin:6px 0 2px}
+details{margin-top:19px}
+summary{cursor:pointer;font-weight:650;color:var(--teal)}
+table{width:100%;border-collapse:collapse;text-align:left;font:14px var(--mono);margin-top:12px;table-layout:fixed}
+th,td{overflow-wrap:anywhere;border-bottom:1px solid var(--rule);padding:9px 10px}
+th{color:#4d6563}
+th:first-child{width:45%}
+tr.different{background:#e2efe7}
+aside{margin-top:20px;border-left:3px solid #c27a23;padding:1px 0 1px 16px;max-width:850px;line-height:1.55}
+footer{border-top:1px solid var(--rule);margin-top:30px;padding-top:16px;color:#486361;font-size:13px}
+@media(max-width:680px){
+ main{padding:0 17px 24px}header{padding:17px 0}.logo{font-size:16px}header .tag{font-size:10px}
+ h1{margin:24px 0 16px}.panel,.chart{grid-template-columns:minmax(0,1fr);gap:15px}
+ .chart{padding:18px 14px;margin-bottom:20px}.big{font-size:49px}.stat{padding-left:6px}
+ nav button{padding:7px 10px;font-size:14px;flex:1 1 25%}.intro{align-items:flex-start;flex-direction:column;gap:12px}.bar{min-width:42px;padding:4px}#bars{gap:2px}
+ .pick{margin-top:12px}#intro{font-size:16px}.tag,th,.small{font-size:10px}
+ #finding{padding:14px 16px}th,td{padding:8px 5px}footer{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo"><svg width="44" height="30" viewBox="0 0 44 30" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+<circle cx="14" cy="15" r="12"/><circle cx="22" cy="15" r="12"/><circle cx="30" cy="15" r="12"/>
+</svg>RID</div><span class="tag">Observation lab</span>
+</header>
+<h1>What can you observe?</h1>
+<nav aria-label="Experiment" id="tabs"></nav>
+<div class="row intro"><p id="intro"></p>
+<label id="toggle" hidden><input type="checkbox" id="control"><span id="action"></span></label></div>
+<section class="chart" aria-label="Number of distinguishable groups">
+<div class="stat"><div class="tag">Distinct response groups</div>
+<span id="count" class="big" aria-live="polite"></span>
+<p id="size"></p><p id="edited"></p></div>
+<div style="min-width:0"><div id="bars" role="group" aria-label="Choose observation depth"></div>
+<div class="hint" id="axis"></div></div>
+</section>
+<section class="panel">
+<div><h2>Compare two histories</h2>
+<div class="pick">
+<label>First history<select id="a"></select></label>
+<label>Second history<select id="b"></select></label>
+</div></div>
+<div id="finding" aria-live="polite"><span id="label" class="tag"></span><p id="outcome"></p><p id="why"></p></div>
+</section>
+<aside id="note"></aside>
+<details><summary id="show"></summary>
+<table><thead><tr><th>Test</th><th id="ha"></th><th id="hb"></th></tr></thead><tbody id="body"></tbody></table>
+</details>
+<footer><span>Recursive Identity Dynamics</span><span>Each depth includes all earlier tests.</span></footer>
+</main>
+<script type="application/json" id="data">[{"name": "Retry", "description": "Both pairs miss input D5 at tick 2. The signs of D1 and D7 are swapped between runs. Which pair gets another chance at D5? Which receives more distinct inputs?", "unit": "Tick", "note": "With D7 positive, the pair reads D5 at tick 23. It reaches three inputs in total, including D0 at launch. With D7 negative, it reaches four. Neither run yields new inputs later.", "histories": ["D7 positive", "D7 negative"], "probes": ["Tick 2 / D5", "Tick 7 / D7", "Tick 9 / D3", "Tick 23 / D5", "Tick 23 / D2", "Tick 23 / distinct inputs"], "depths": [2, 7, 9, 23, 23, 23], "rows": [["Unread", "Received", "Unread", "Received", "Unread", "3"], ["Unread", "Received", "Received", "Unread", "Received", "4"]], "curve": [[2, 1], [7, 1], [9, 2], [23, 2]], "intervention": {"label": "Redirect the trace at tick 12", "rows": [["Unread", "Received", "Unread", "Unread", "Unread", "2"], ["Unread", "Received", "Received", "Unread", "Unread", "3"]], "curve": [[2, 1], [7, 1], [9, 2], [23, 2]], "note": "Changing the trace left by D7 at tick 12 blocks the retry. Both edited worlds repeat without reading D5."}}, {"name": "Spares", "description": "Two layouts contain the same 14 particles. Allow or prevent one contact at tick 2. Can either layout reach input D9?", "unit": "Tick", "note": "P reaches D9 at tick 173. Q repeats without it. Skipping the same early contact in both layouts switches which one can ever reach D9.", "histories": ["Layout P", "Layout Q"], "probes": ["Tick 2 / D7", "Tick 30 / D8", "Tick 53 / D9", "Tick 125 / D8", "Tick 173 / D9", "Tick 187 / D7"], "depths": [2, 30, 53, 125, 173, 187], "rows": [["Received", "Unread", "Unread", "Received", "Received", "Received"], ["Received", "Received", "Unread", "Received", "Unread", "Received"]], "curve": [[2, 1], [30, 2], [53, 2], [125, 2], [173, 2], [187, 2]], "intervention": {"label": "Skip the contact at tick 2", "rows": [["Unread", "Received", "Unread", "Received", "Unread", "Received"], ["Unread", "Received", "Received", "Received", "Received", "Received"]], "curve": [[2, 1], [30, 1], [53, 2], [125, 2], [173, 2], [187, 2]], "note": "Now Q reaches D9 at tick 53. P repeats without it."}}, {"name": "Recovery", "description": "After a missed contact, check whether three signals have arrived. Delay one encounter or interrupt one of two earlier recruitment events.", "unit": "Deadline", "note": "After a delay, signal 8 arrives at tick 19. Interrupting either recruitment leaves only signal 4 accessible. Earlier deadlines remain part of the comparison.", "histories": ["ordinary", "delayed", "front removed", "back removed"], "probes": ["Tick 3 / signal 4", "Tick 3 / signal 8", "Tick 3 / signal 3", "Tick 7 / signal 4", "Tick 7 / signal 8", "Tick 7 / signal 3", "Tick 14 / signal 4", "Tick 14 / signal 8", "Tick 14 / signal 3", "Tick 19 / signal 4", "Tick 19 / signal 8", "Tick 19 / signal 3", "Tick 26 / signal 4", "Tick 26 / signal 8", "Tick 26 / signal 3"], "depths": [3, 3, 3, 7, 7, 7, 14, 14, 14, 19, 19, 19, 26, 26, 26], "rows": [["Received", "Pending", "Pending", "Received", "Received", "Pending", "Received", "Received", "Received", "Received", "Received", "Received", "Received", "Received", "Received"], ["Received", "Pending", "Pending", "Received", "Pending", "Pending", "Received", "Pending", "Pending", "Received", "Received", "Pending", "Received", "Received", "Received"], ["Received", "Pending", "Pending", "Received", "Pending", "Pending", "Received", "Pending", "Pending", "Received", "Pending", "Pending", "Received", "Pending", "Pending"], ["Received", "Pending", "Pending", "Received", "Pending", "Pending", "Received", "Pending", "Pending", "Received", "Pending", "Pending", "Received", "Pending", "Pending"]], "curve": [[3, 1], [7, 2], [14, 2], [19, 3], [26, 3]]}, {"name": "Particles", "description": "Two histories reach the same local meeting. Redirect the outgoing particle once and count fresh contacts, up to three.", "unit": "Turn", "note": "Both unmodified trajectories turn right. A single change at tick 20 reveals which direction would have let each one receive more signals.", "histories": ["A", "B"], "probes": ["Turn left", "Turn right"], "depths": [0, 0], "rows": [["3", "0"], ["0", "3"]], "curve": [[0, 2]]}, {"name": "Controller", "description": "Each history shows a calibration bit and a new cue. Try both switches. A hit means the chosen switch received the signal.", "unit": "Decision", "note": "The best cue-only rule scores 50%. Using the calibration scores 100% here and 0% when the wiring flips after calibration.", "histories": ["0 \u00b7 0", "0 \u00b7 1", "1 \u00b7 0", "1 \u00b7 1"], "probes": ["Switch 0", "Switch 1"], "depths": [0, 0], "rows": [["Hit", "Miss"], ["Miss", "Hit"], ["Miss", "Hit"], ["Hit", "Miss"]], "curve": [[0, 2]], "intervention": {"label": "Reverse the wiring", "rows": [["Miss", "Hit"], ["Hit", "Miss"], ["Hit", "Miss"], ["Miss", "Hit"]], "curve": [[0, 2]]}}, {"name": "Network", "description": "Send two bits down a line of three relays. Read only the last relay as the signal travels.", "unit": "Quiet ticks", "note": "Match the histories to a second copy by their readings alone. The number of possible pairings falls from 24 to 4 to 1.", "histories": ["00", "01", "10", "11"], "probes": ["Tick 0", "Tick 1", "Tick 2"], "depths": [0, 1, 2], "rows": [["0", "0", "0"], ["0", "0", "1"], ["0", "1", "0"], ["0", "1", "1"]], "curve": [[0, 1], [1, 2], [2, 4]], "intervention": {"label": "Clear upstream relays", "rows": [["0", "0", "0"], ["0", "0", "0"], ["0", "0", "0"], ["0", "0", "0"]], "curve": [[0, 1], [1, 1], [2, 1]]}}, {"name": "Cache", "description": "Five keys fit. Every history ends in E. Insert new keys, then check which original keys still return a hit.", "unit": "New keys", "note": "Repeating ABCDE before each test removes all differences between histories. It costs 60 hits and restores 60. The total stays the same.", "histories": ["ABCDE", "ABDCE", "ACBDE", "ACDBE", "ADBCE", "ADCBE", "BACDE", "BADCE", "BCADE", "BCDAE", "BDACE", "BDCAE", "CABDE", "CADBE", "CBADE", "CBDAE", "CDABE", "CDBAE", "DABCE", "DACBE", "DBACE", "DBCAE", "DCABE", "DCBAE"], "probes": ["+0 / read A", "+0 / read B", "+0 / read C", "+0 / read D", "+0 / read E", "+1 / read A", "+1 / read B", "+1 / read C", "+1 / read D", "+1 / read E", "+2 / read A", "+2 / read B", "+2 / read C", "+2 / read D", "+2 / read E", "+3 / read A", "+3 / read B", "+3 / read C", "+3 / read D", "+3 / read E"], "depths": [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3], "rows": [["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Miss", "Hit", "Miss", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Miss", "Hit", "Miss", "Miss", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit"]], "curve": [[0, 1], [1, 4], [2, 12], [3, 24]], "intervention": {"label": "Reset lookup order", "rows": [["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"], ["Hit", "Hit", "Hit", "Hit", "Hit", "Miss", "Hit", "Hit", "Hit", "Hit", "Miss", "Miss", "Hit", "Hit", "Hit", "Miss", "Miss", "Miss", "Hit", "Hit"]], "curve": [[0, 1], [1, 1], [2, 1], [3, 1]]}}]</script>
+<script>
+"use strict";
+const reports = JSON.parse(document.getElementById("data").textContent);
+const el = id => document.getElementById(id);
+const put = (id,text) => { el(id).textContent = text };
+const node = (tag,text) => { const n=document.createElement(tag); n.textContent=text; return n };
+let report, baseline, depth, ordered;
+function compare(){
+  const a=+el("a").value,b=+el("b").value;
+  const x=report.rows[a], y=report.rows[b];
+  const active=ordered.filter(j=>report.depths[j]<=depth);
+  if(el("control").checked){
+    let changes=0;
+    report.rows.forEach((row,i)=>{
+      for(const j of active) if(row[j]!==baseline.rows[i][j]) changes++;
+    });
+    put("edited",changes+" of "+(active.length*report.rows.length)+" readings changed");
+  }else put("edited","");
+  const first=active.find(j=>x[j]!==y[j]);
+  const count=active.filter(j=>x[j]!==y[j]).length;
+  put("size",report.histories.length+" histories · "+active.length+(active.length===1?" test":" tests")+" included");
+  el("finding").classList.toggle("same",first===undefined);
+  if(first===undefined){
+    put("label","Matching responses");
+    put("outcome",a===b?"Same history selected":"No difference at this depth");
+    put("why",a===b?"Both columns show the same measurements.":depth<report.curve[report.curve.length-1][0]?"Try a later point on the chart.":"These histories agree on every available test.");
+  }else{
+    put("label","First difference");
+    put("outcome",report.probes[first]);
+    put("why",report.histories[a]+" → "+x[first]+"   ·   "+report.histories[b]+" → "+y[first]);
+  }
+  put("show","Compare readings  ·  "+count+" of "+active.length+" differ");
+  put("ha",report.histories[a]); put("hb",report.histories[b]);
+  el("body").replaceChildren();
+  for(const j of active){
+    const tr=document.createElement("tr");
+    if(x[j]!==y[j]) tr.className="different";
+    tr.append(node("td",report.probes[j]),node("td",x[j]),node("td",y[j]));
+    el("body").append(tr);
+  }
+}
+function selectDepth(index){
+  const point=report.curve[index]; depth=point[0];
+  put("count",point[1]+" / "+report.histories.length);
+  Array.from(el("bars").children).forEach((n,i)=>n.setAttribute("aria-pressed",i===index));
+  compare();
+}
+function openReport(index,keep=false){
+  if(!keep) el("show").parentElement.open=["Retry","Spares"].includes(reports[index].name);
+  const prevA=el("a").value, prevB=el("b").value;
+  baseline=reports[index];
+  if(!keep) el("control").checked=false;
+  const edit=baseline.intervention;
+  el("toggle").hidden=!edit;
+  put("action",edit?edit.label:"");
+  el("control").onchange=()=>openReport(index,true);
+  report=el("control").checked?{...baseline,...edit}:baseline;
+  Array.from(el("tabs").children).forEach((n,i)=>n.setAttribute("aria-pressed",i===index));
+  put("intro",report.description); put("note",report.note); el("note").hidden=!report.note;
+  const selectable=report.curve.length>1;
+  put("axis",selectable?report.unit+" · select a bar to change depth":"All tests at one depth");
+  ordered=report.probes.map((_,i)=>i).sort((a,b)=>report.depths[a]-report.depths[b]);
+  el("bars").replaceChildren();
+  report.curve.forEach(([d,count],j)=>{
+    const bar=document.createElement("button"); bar.className="bar";
+    bar.setAttribute("aria-label",report.unit+" "+d+", "+count+" groups");
+    const block=node("i",""); block.style.height=Math.max(4,74*count/report.histories.length)+"px";
+    bar.append(node("strong",count),block,node("span",d)); bar.onclick=()=>selectDepth(j);
+    el("bars").append(bar);
+  });
+  for(const id of ["a","b"]){
+    const sel=el(id); sel.replaceChildren();
+    report.histories.forEach((name,i)=>sel.add(new Option(name,String(i))));
+    sel.onchange=compare;
+  }
+  // Start with a pair that differs on the earliest informative test.
+  let second=report.histories.length>1?1:0;
+  for(const j of ordered){
+    const i=report.rows.findIndex(row=>row[j]!==report.rows[0][j]);
+    if(i>0){second=i;break}
+  }
+  el("a").value=keep?prevA:"0";
+  el("b").value=keep?prevB:String(second);
+  selectDepth(keep?report.curve.findIndex(pair=>pair[0]===depth):report.curve.length-1);
+  if(el("bars").lastChild)el("bars").scrollLeft=el("bars").scrollWidth;
+}
+reports.forEach((r,i)=>{
+  const button=node("button",r.name);
+  button.onclick=()=>openReport(i); el("tabs").append(button);
+});
+openReport(0);
+</script>
+</body>
+</html>
